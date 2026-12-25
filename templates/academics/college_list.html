@@ -1,0 +1,29 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <a href="{% url 'academics:overview' %}" class="btn btn-sm btn-outline-secondary">&larr; Overview</a>
+    {% if can_manage %}
+      <a href="{% url 'academics:college_add' %}" class="btn btn-sm btn-amu"><i class="bi bi-plus-lg me-1"></i> Add College</a>
+    {% endif %}
+  </div>
+  <div class="amu-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-hover amu-table mb-0">
+        <thead><tr><th>Code</th><th>Name</th><th>Departments</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+        <tbody>
+          {% for c in colleges %}
+            <tr>
+              <td><code>{{ c.code }}</code></td>
+              <td class="fw-semibold">{{ c.name }}</td>
+              <td>{{ c.dept_count }}</td>
+              <td><span class="badge text-bg-{% if c.is_active %}success{% else %}secondary{% endif %}">{% if c.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+              <td class="text-end">{% if can_manage %}<a href="{% url 'academics:college_edit' c.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>{% endif %}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-4">No colleges configured yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

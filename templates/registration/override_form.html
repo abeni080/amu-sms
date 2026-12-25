@@ -1,0 +1,39 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+  <div class="amu-card p-4" style="max-width: 680px;">
+    <h2 class="h5 fw-bold mb-1">Authorized Override Registration</h2>
+    <p class="text-muted small mb-4">
+      Allows authorized staff to enroll a student despite soft validation warnings (prerequisites, capacity, or credit limits).
+      All overrides are permanently audit-logged.
+    </p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">Student</label>
+        <select name="student" class="form-select" required>
+          <option value="">Select student...</option>
+          {% for s in students %}
+            <option value="{{ s.pk }}">{{ s.student_id_number }} &mdash; {{ s.user.full_display_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">Course Offering</label>
+        <select name="offering" class="form-select" required>
+          <option value="">Select offering...</option>
+          {% for o in offerings %}
+            <option value="{{ o.pk }}">{{ o.course.course_code }} [Sec {{ o.section_code }}] &mdash; {{ o.semester.name }} ({{ o.course.credit_hours }} cr)</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="mb-4">
+        <label class="form-label small fw-semibold">Override Reason / Authorization Reference</label>
+        <textarea name="override_reason" rows="3" class="form-control" required placeholder="Explain why the override is granted..."></textarea>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-amu">Confirm Override Enrollment</button>
+        <a href="{% url 'registration:manage' %}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

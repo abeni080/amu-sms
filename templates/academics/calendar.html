@@ -1,0 +1,61 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <a href="{% url 'academics:overview' %}" class="btn btn-sm btn-outline-secondary">&larr; Overview</a>
+    {% if can_manage %}
+      <div class="d-flex gap-2">
+        <a href="{% url 'academics:year_add' %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus-lg me-1"></i> Add Year</a>
+        <a href="{% url 'academics:semester_add' %}" class="btn btn-sm btn-amu"><i class="bi bi-plus-lg me-1"></i> Add Semester</a>
+      </div>
+    {% endif %}
+  </div>
+
+  {% for year in years %}
+    <div class="amu-card overflow-hidden mb-3">
+      <div class="p-3 px-4 border-bottom d-flex justify-content-between align-items-center bg-light">
+        <div>
+          <span class="fw-bold">{{ year.label }}</span>
+          {% if year.is_current %}<span class="badge text-bg-success ms-2">Current</span>{% endif %}
+          <div class="small text-muted">{{ year.start_date|date:"M d, Y" }} &ndash; {{ year.end_date|date:"M d, Y" }}</div>
+        </div>
+        {% if can_manage %}
+          <a href="{% url 'academics:year_edit' year.pk %}" class="btn btn-sm btn-outline-secondary">Edit Year</a>
+        {% endif %}
+      </div>
+      <div class="table-responsive">
+        <table class="table amu-table mb-0">
+          <thead><tr><th>Term</th><th>Name</th><th>Dates</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+          <tbody>
+            {% for sem in year.semesters.all %}
+              <tr>
+                <td>Term {{ sem.term_number }}</td>
+                <td class="fw-semibold">{{ sem.name }}</td>
+                <td class="small text-muted">{{ sem.start_date|date:"M d, Y" }} &ndash; {{ sem.end_date|date:"M d, Y" }}</td>
+                <td>
+                  <span class="badge text-bg-{% if sem.status == 'active' %}success{% elif sem.status == 'closed' %}secondary{% else %}info{% endif %}">
+                    {{ sem.get_status_display }}
+                  </span>
+                </td>
+                <td class="text-end text-nowrap">
+                  {% if can_manage %}
+                    {% if sem.status != 'active' %}
+                      <form method="post" action="{% url 'academics:semester_activate' sem.pk %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-success">Set Active</button>
+                      </form>
+                    {% endif %}
+                    <a href="{% url 'academics:semester_edit' sem.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="text-center text-muted py-3 small">No semesters added for this year.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% empty %}
+    <div class="amu-card p-5 text-center text-muted">No academic years configured yet.</div>
+  {% endfor %}
+{% endblock %}

@@ -1,0 +1,630 @@
+/* ==========================================================================
+   AMU Student Management System — University Design System
+   Authoritative royal navy, crisp slate surface, subtle warm gold accent.
+   ========================================================================== */
+
+:root {
+  --amu-navy: #0b2545;
+  --amu-navy-light: #133c6e;
+  --amu-primary: #134074;
+  --amu-primary-hover: #0e3059;
+  --amu-gold: #c89b3c;
+  --amu-gold-soft: #f7eed6;
+  --amu-bg: #f4f6f9;
+  --amu-surface: #ffffff;
+  --amu-border: #e2e8f0;
+  --amu-text: #1e293b;
+  --amu-text-muted: #64748b;
+  --amu-sidebar-width: 264px;
+  --amu-topbar-height: 64px;
+  --amu-radius: 0.625rem;
+  --amu-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --amu-shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  background-color: var(--amu-bg);
+  color: var(--amu-text);
+  margin: 0;
+  overflow-x: hidden;
+}
+
+/* ---------- Layout Shell ---------- */
+.amu-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.amu-sidebar {
+  width: var(--amu-sidebar-width);
+  background: linear-gradient(180deg, var(--amu-navy) 0%, #091d36 100%);
+  color: rgba(255, 255, 255, 0.85);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1030;
+  transition: transform 0.25s ease;
+}
+
+.amu-brand {
+  height: var(--amu-topbar-height);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  text-decoration: none;
+  color: #fff;
+}
+
+.amu-brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: var(--amu-gold);
+  color: var(--amu-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.amu-brand-text {
+  line-height: 1.15;
+}
+
+.amu-brand-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  display: block;
+}
+
+.amu-brand-subtitle {
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.6);
+  display: block;
+}
+
+.amu-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem 0.75rem;
+}
+
+.amu-nav-section {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.42);
+  font-weight: 600;
+  padding: 0.75rem 0.75rem 0.35rem;
+}
+
+.amu-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 0.45rem;
+  color: rgba(255, 255, 255, 0.78);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 500;
+  margin-bottom: 0.15rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  border-left: 3px solid transparent;
+}
+
+.amu-nav-link i {
+  font-size: 1.05rem;
+  width: 1.25rem;
+  text-align: center;
+}
+
+.amu-nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #fff;
+}
+
+.amu-nav-link.active {
+  background-color: rgba(200, 155, 60, 0.16);
+  color: #fff;
+  border-left-color: var(--amu-gold);
+}
+
+.amu-nav-link.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.amu-nav-badge {
+  margin-left: auto;
+  font-size: 0.65rem;
+  padding: 0.18rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.amu-sidebar-footer {
+  padding: 0.9rem 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* ---------- Main Area ---------- */
+.amu-main {
+  flex: 1;
+  margin-left: var(--amu-sidebar-width);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.amu-topbar {
+  height: var(--amu-topbar-height);
+  background-color: var(--amu-surface);
+  border-bottom: 1px solid var(--amu-border);
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  gap: 1rem;
+}
+
+.amu-period-chip {
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--amu-gold-soft);
+  color: #6b4e11;
+  border: 1px solid rgba(200, 155, 60, 0.35);
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.amu-content {
+  flex: 1;
+  padding: 1.5rem;
+}
+
+.amu-footer {
+  padding: 0.9rem 1.5rem;
+  background: var(--amu-surface);
+  border-top: 1px solid var(--amu-border);
+  font-size: 0.8rem;
+  color: var(--amu-text-muted);
+}
+
+/* ---------- Cards & Stats ---------- */
+.amu-card {
+  background: var(--amu-surface);
+  border: 1px solid var(--amu-border);
+  border-radius: var(--amu-radius);
+  box-shadow: var(--amu-shadow-sm);
+}
+
+.amu-stat-card {
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: 100%;
+}
+
+.amu-stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+}
+
+.amu-stat-label {
+  font-size: 0.78rem;
+  color: var(--amu-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+  margin-bottom: 0.15rem;
+}
+
+.amu-stat-value {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--amu-text);
+  line-height: 1.2;
+}
+
+/* ---------- Buttons ---------- */
+.btn-amu {
+  background-color: var(--amu-primary);
+  border-color: var(--amu-primary);
+  color: #fff;
+}
+
+.btn-amu:hover,
+.btn-amu:focus {
+  background-color: var(--amu-primary-hover);
+  border-color: var(--amu-primary-hover);
+  color: #fff;
+}
+
+/* ---------- Tables ---------- */
+.amu-table thead th {
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+  color: var(--amu-text-muted);
+  background-color: #f8fafc;
+  border-bottom: 1px solid var(--amu-border);
+  padding: 0.75rem 1rem;
+  white-space: nowrap;
+}
+
+.amu-table tbody td {
+  padding: 0.75rem 1rem;
+  vertical-align: middle;
+  font-size: 0.88rem;
+}
+
+/* ---------- Auth Split Layout with Sliding Campus Background ---------- */
+.amu-auth-wrapper {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  overflow: hidden;
+  background-color: var(--amu-navy);
+}
+
+.amu-auth-slideshow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.amu-auth-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  transform: scale(1.06) translateX(4%);
+  animation: amu-bg-slide 16s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.amu-auth-slide:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.amu-auth-slide:nth-child(2) {
+  animation-delay: 8s;
+}
+
+@keyframes amu-bg-slide {
+  0% {
+    opacity: 1;
+    transform: scale(1.06) translateX(2%);
+  }
+  42% {
+    opacity: 1;
+    transform: scale(1.02) translateX(-1%);
+  }
+  50% {
+    opacity: 0;
+    transform: scale(1.02) translateX(-3%);
+  }
+  92% {
+    opacity: 0;
+    transform: scale(1.08) translateX(4%);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.06) translateX(2%);
+  }
+}
+
+.amu-auth-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    135deg,
+    rgba(11, 37, 69, 0.72) 0%,
+    rgba(19, 64, 116, 0.54) 55%,
+    rgba(11, 37, 69, 0.76) 100%
+  );
+  pointer-events: none;
+}
+
+.amu-auth-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 940px;
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.amu-auth-aside {
+  background: linear-gradient(
+    160deg,
+    rgba(11, 37, 69, 0.92) 0%,
+    rgba(14, 48, 89, 0.86) 100%
+  );
+  color: #fff;
+  padding: 2.5rem;
+}
+
+.amu-auth-logo {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #fff;
+  padding: 4px;
+  border: 3px solid rgba(200, 155, 60, 0.85);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.amu-auth-logo-sm {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #fff;
+  padding: 3px;
+  border: 2px solid var(--amu-gold);
+  box-shadow: 0 4px 12px rgba(11, 37, 69, 0.16);
+}
+
+.amu-auth-dots {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.25rem;
+  z-index: 2;
+  display: flex;
+  gap: 0.45rem;
+  pointer-events: none;
+}
+
+.amu-auth-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  animation: amu-dot-active 16s ease-in-out infinite;
+}
+
+.amu-auth-dot:nth-child(2) {
+  animation-delay: 8s;
+}
+
+@keyframes amu-dot-active {
+  0%, 8%, 44% {
+    background: var(--amu-gold);
+    transform: scale(1.25);
+  }
+  52%, 100% {
+    background: rgba(255, 255, 255, 0.4);
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .amu-auth-slide {
+    animation: none;
+  }
+  .amu-auth-slide:nth-child(1) {
+    opacity: 1;
+    transform: none;
+  }
+  .amu-auth-dot {
+    animation: none;
+  }
+}
+
+/* ---------- Mobile Responsive Sidebar ---------- */
+.amu-sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 37, 69, 0.55);
+  z-index: 1025;
+}
+
+@media (max-width: 991.98px) {
+  .amu-sidebar {
+    transform: translateX(-100%);
+  }
+
+  body.sidebar-open .amu-sidebar {
+    transform: translateX(0);
+  }
+
+  body.sidebar-open .amu-sidebar-backdrop {
+    display: block;
+  }
+
+  .amu-main {
+    margin-left: 0;
+  }
+
+  .amu-content {
+    padding: 1rem;
+  }
+}
+
+/* ---------- Password Show/Hide Toggle ---------- */
+.amu-pw-toggle {
+  border-color: var(--amu-border);
+  color: var(--amu-text-muted);
+  background-color: var(--amu-surface);
+}
+
+.amu-pw-toggle:hover,
+.amu-pw-toggle:focus {
+  background-color: var(--amu-bg);
+  color: var(--amu-text);
+  border-color: var(--amu-border);
+}
+
+/* ---------- Floating Auth Theme Toggle ---------- */
+.amu-auth-theme-btn {
+  position: fixed;
+  top: 1.15rem;
+  right: 1.25rem;
+  z-index: 3;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  background: rgba(11, 37, 69, 0.55);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.amu-auth-theme-btn:hover,
+.amu-auth-theme-btn:focus {
+  background: rgba(11, 37, 69, 0.8);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+/* ---------- Dark Mode Palette ---------- */
+[data-bs-theme="dark"] {
+  --amu-bg: #0f172a;
+  --amu-surface: #1e293b;
+  --amu-border: #334155;
+  --amu-text: #f1f5f9;
+  --amu-text-muted: #94a3b8;
+  --amu-gold-soft: rgba(200, 155, 60, 0.18);
+  --amu-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --amu-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+[data-bs-theme="dark"] body {
+  background-color: var(--amu-bg);
+  color: var(--amu-text);
+}
+
+[data-bs-theme="dark"] .amu-topbar,
+[data-bs-theme="dark"] .amu-footer,
+[data-bs-theme="dark"] .amu-card {
+  background-color: var(--amu-surface);
+  border-color: var(--amu-border);
+  color: var(--amu-text);
+}
+
+[data-bs-theme="dark"] .amu-period-chip {
+  background: var(--amu-gold-soft);
+  color: #f3d284;
+  border-color: rgba(200, 155, 60, 0.45);
+}
+
+[data-bs-theme="dark"] .amu-table thead th {
+  background-color: #162033;
+  color: var(--amu-text-muted);
+  border-bottom-color: var(--amu-border);
+}
+
+[data-bs-theme="dark"] .amu-table tbody td {
+  border-color: var(--amu-border);
+  color: var(--amu-text);
+}
+
+[data-bs-theme="dark"] .bg-light,
+[data-bs-theme="dark"] .list-group-item {
+  background-color: #182235 !important;
+  color: var(--amu-text);
+  border-color: var(--amu-border) !important;
+}
+
+[data-bs-theme="dark"] .btn-light {
+  background-color: #273449;
+  border-color: var(--amu-border);
+  color: var(--amu-text);
+}
+
+[data-bs-theme="dark"] .btn-light:hover {
+  background-color: #334155;
+  color: #fff;
+}
+
+[data-bs-theme="dark"] .form-control,
+[data-bs-theme="dark"] .form-select {
+  background-color: #0f172a;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+[data-bs-theme="dark"] .form-control:focus,
+[data-bs-theme="dark"] .form-select:focus {
+  background-color: #0f172a;
+  color: #f1f5f9;
+  border-color: var(--amu-gold);
+}
+
+[data-bs-theme="dark"] .amu-auth-card {
+  background: rgba(15, 23, 42, 0.92);
+  border-color: rgba(148, 163, 184, 0.25);
+  color: #f1f5f9;
+}
+
+[data-bs-theme="dark"] .amu-auth-card .text-muted {
+  color: #94a3b8 !important;
+}
+
+[data-bs-theme="dark"] .amu-pw-toggle {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+[data-bs-theme="dark"] .amu-pw-toggle:hover {
+  background-color: #334155;
+  color: #fff;
+}
+
+[data-bs-theme="dark"] .amu-auth-overlay {
+  background: linear-gradient(
+    135deg,
+    rgba(2, 6, 23, 0.82) 0%,
+    rgba(11, 37, 69, 0.68) 55%,
+    rgba(2, 6, 23, 0.86) 100%
+  );
+}

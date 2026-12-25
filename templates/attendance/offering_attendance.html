@@ -1,0 +1,84 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+  {% if can_record %}
+    <div class="amu-card p-4 mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="h6 fw-bold mb-0">Start New Attendance Session</h2>
+        <div class="d-flex gap-2">
+          {% if "reports.generate" in USER_PERMS %}
+            <a href="{% url 'reports:attendance' offering.pk %}?format=pdf" class="btn btn-sm btn-outline-danger"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</a>
+            <a href="{% url 'reports:attendance' offering.pk %}?format=xlsx" class="btn btn-sm btn-outline-success"><i class="bi bi-file-earmark-excel me-1"></i>Excel</a>
+          {% endif %}
+        </div>
+      </div>
+      <form method="post" action="{% url 'attendance:create_session' offering.pk %}" class="row g-2 align-items-end">
+        {% csrf_token %}
+        <div class="col-md-3"><label class="form-label small mb-1">Date</label><input type="date" name="session_date" value="{{ today_iso }}" class="form-control form-control-sm" required></div>
+        <div class="col-md-3">
+          <label class="form-label small mb-1">Type</label>
+          <select name="session_type" class="form-select form-select-sm">
+            {% for code, label in session_types %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4"><label class="form-label small mb-1">Topic (optional)</label><input name="topic" class="form-control form-control-sm" placeholder="e.g. Trees & Graphs"></div>
+        <div class="col-md-2"><button type="submit" class="btn btn-sm btn-amu w-100">Create &amp; Mark</button></div>
+      </form>
+    </div>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="amu-card overflow-hidden">
+        <div class="p-3 px-4 border-bottom fw-bold small d-flex justify-content-between">
+          <span>Attendance Summary (Threshold: {{ threshold }}%)</span>
+          <span class="text-muted">{{ sessions|length }} session(s)</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table amu-table mb-0">
+            <thead><tr><th>Student</th><th class="text-center">Attended</th><th class="text-center">Absent</th><th class="text-center">%</th><th>Flag</th></tr></thead>
+            <tbody>
+              {% for r in rows %}
+                <tr>
+                  <td><div class="fw-semibold small">{{ r.registration.student.user.full_display_name }}</div><code class="small">{{ r.registration.student.student_id_number }}</code></td>
+                  <td class="text-center small">{{ r.attended }} / {{ r.total }}</td>
+                  <td class="text-center small">{{ r.absent }}</td>
+                  <td class="text-center fw-semibold small">{{ r.percentage }}%</td>
+                  <td>
+                    {% if r.total == 0 %}
+                      <span class="badge text-bg-light border">No data</span>
+                    {% elif r.is_low %}
+                      <span class="badge text-bg-danger">Low Attendance</span>
+                    {% else %}
+                      <span class="badge text-bg-success">OK</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-4 small">No enrolled students found.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="amu-card overflow-hidden">
+        <div class="p-3 px-4 border-bottom fw-bold small">Recorded Sessions</div>
+        <ul class="list-group list-group-flush small">
+          {% for s in sessions reversed %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-semibold">{{ s.session_date|date:"M d, Y" }} &middot; {{ s.get_session_type_display }}</div>
+                <div class="text-muted">{{ s.topic|default:"General session" }}</div>
+              </div>
+              {% if can_record %}<a href="{% url 'attendance:mark_session' s.pk %}" class="btn btn-sm btn-outline-primary">Mark</a>{% endif %}
+            </li>
+          {% empty %}
+            <li class="list-group-item text-center text-muted py-4">No sessions created yet.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+{% endblock %}

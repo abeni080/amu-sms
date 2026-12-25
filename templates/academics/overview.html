@@ -1,0 +1,83 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+  {% if active_semester %}
+    <div class="amu-card p-3 px-4 mb-4 border-start border-4 border-success d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div>
+        <div class="small text-muted fw-semibold text-uppercase">Active Academic Period</div>
+        <div class="fw-bold">{{ active_semester.academic_year.label }} &mdash; {{ active_semester.name }}</div>
+        <small class="text-muted">{{ active_semester.start_date|date:"M d, Y" }} to {{ active_semester.end_date|date:"M d, Y" }}</small>
+      </div>
+      <a href="{% url 'academics:calendar' %}" class="btn btn-sm btn-outline-primary">Manage Calendar</a>
+    </div>
+  {% endif %}
+
+  <div class="row g-3">
+    <div class="col-md-4">
+      <a href="{% url 'academics:college_list' %}" class="text-decoration-none">
+        <div class="amu-card amu-stat-card">
+          <div class="amu-stat-icon bg-primary-subtle text-primary"><i class="bi bi-bank"></i></div>
+          <div>
+            <div class="amu-stat-label">Colleges / Institutes</div>
+            <div class="amu-stat-value">{{ college_count }}</div>
+          </div>
+        </div>
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a href="{% url 'academics:department_list' %}" class="text-decoration-none">
+        <div class="amu-card amu-stat-card">
+          <div class="amu-stat-icon bg-info-subtle text-info"><i class="bi bi-diagram-3"></i></div>
+          <div>
+            <div class="amu-stat-label">Departments</div>
+            <div class="amu-stat-value">{{ dept_count }}</div>
+          </div>
+        </div>
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a href="{% url 'academics:program_list' %}" class="text-decoration-none">
+        <div class="amu-card amu-stat-card">
+          <div class="amu-stat-icon bg-warning-subtle text-warning"><i class="bi bi-mortarboard"></i></div>
+          <div>
+            <div class="amu-stat-label">Academic Programs</div>
+            <div class="amu-stat-value">{{ program_count }}</div>
+          </div>
+        </div>
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a href="{% url 'academics:calendar' %}" class="text-decoration-none">
+        <div class="amu-card amu-stat-card">
+          <div class="amu-stat-icon bg-success-subtle text-success"><i class="bi bi-calendar-range"></i></div>
+          <div>
+            <div class="amu-stat-label">Academic Years</div>
+            <div class="amu-stat-value">{{ year_count }}</div>
+          </div>
+        </div>
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a href="{% url 'academics:course_list' %}" class="text-decoration-none">
+        <div class="amu-card amu-stat-card">
+          <div class="amu-stat-icon bg-primary-subtle text-primary"><i class="bi bi-book"></i></div>
+          <div>
+            <div class="amu-stat-label">Courses in Catalog</div>
+            <div class="amu-stat-value">{{ course_count }}</div>
+          </div>
+        </div>
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a href="{% url 'academics:offering_list' %}" class="text-decoration-none">
+        <div class="amu-card amu-stat-card">
+          <div class="amu-stat-icon bg-secondary-subtle text-secondary"><i class="bi bi-calendar2-week"></i></div>
+          <div>
+            <div class="amu-stat-label">Course Offerings</div>
+            <div class="amu-stat-value">{{ offering_count }}</div>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+{% endblock %}

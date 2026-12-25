@@ -1,0 +1,143 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+  <div class="row g-4">
+    <!-- Profile Form -->
+    <div class="col-lg-6">
+      <div class="amu-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 fw-bold mb-0">Profile Information</h2>
+          <a href="{% url 'accounts:change_password' %}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-key me-1"></i> Change Password
+          </a>
+        </div>
+
+        <div class="d-flex align-items-center gap-3 mb-3 p-3 rounded bg-light border small">
+          {% if request.user.has_display_photo %}
+            <img src="{% url 'accounts:user_avatar' request.user.pk %}" alt="Profile picture" class="rounded-circle object-fit-cover border shadow-sm flex-shrink-0" style="width: 72px; height: 72px;">
+          {% else %}
+            <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center fw-bold fs-4 flex-shrink-0" style="width: 72px; height: 72px;">
+              {{ request.user.initials }}
+            </div>
+          {% endif %}
+          <div class="min-w-0">
+            <div><strong>Username:</strong> {{ request.user.username }}</div>
+            <div class="text-truncate"><strong>Email:</strong> {{ request.user.email }}</div>
+            <div class="mt-2 d-flex flex-wrap gap-1 align-items-center">
+              <strong>Roles:</strong>
+              {% for ur in role_assignments %}
+                <span class="badge text-bg-primary">{{ ur.role.name }}</span>
+              {% empty %}
+                {% if request.user.is_superuser %}
+                  <span class="badge text-bg-dark">Superuser</span>
+                {% else %}
+                  <span class="text-muted">None assigned</span>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="{{ form.first_name.id_for_label }}" class="form-label fw-semibold small">First Name</label>
+              {{ form.first_name }}
+            </div>
+            <div class="col-md-6">
+              <label for="{{ form.middle_name.id_for_label }}" class="form-label fw-semibold small">Middle Name</label>
+              {{ form.middle_name }}
+            </div>
+            <div class="col-md-6">
+              <label for="{{ form.last_name.id_for_label }}" class="form-label fw-semibold small">Last Name</label>
+              {{ form.last_name }}
+            </div>
+            <div class="col-md-6">
+              <label for="{{ form.phone.id_for_label }}" class="form-label fw-semibold small">Phone Number</label>
+              {{ form.phone }}
+            </div>
+            <div class="col-12">
+              <label for="{{ form.avatar_upload.id_for_label }}" class="form-label fw-semibold small">{{ form.avatar_upload.label }}</label>
+              {{ form.avatar_upload }}
+              {% for err in form.avatar_upload.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            {% if request.user.avatar %}
+              <div class="col-12">
+                <div class="form-check small">
+                  {{ form.remove_avatar }}
+                  <label for="{{ form.remove_avatar.id_for_label }}" class="form-check-label text-muted">{{ form.remove_avatar.label }}</label>
+                </div>
+              </div>
+            {% endif %}
+          </div>
+          <button type="submit" class="btn btn-amu mt-4">Save Changes</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Active Sessions -->
+    <div class="col-lg-6">
+      <div class="amu-card overflow-hidden h-100">
+        <div class="p-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+          <h2 class="h6 fw-bold mb-0">Active Sessions</h2>
+          {% if sessions|length > 1 %}
+            <form method="post" action="{% url 'accounts:revoke_other_sessions' %}">
+              {% csrf_token %}
+              <button
+                type="submit"
+                class="btn btn-sm btn-outline-danger"
+                data-confirm="Sign out all other devices except this one?"
+                data-confirm-title="Revoke Other Sessions"
+                data-confirm-button="Sign Out Others"
+              >
+                Sign out others
+              </button>
+            </form>
+          {% endif %}
+        </div>
+        <div class="table-responsive">
+          <table class="table amu-table mb-0">
+            <thead>
+              <tr>
+                <th>IP / Device</th>
+                <th>Last Active</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in sessions %}
+                <tr>
+                  <td>
+                    <div class="fw-semibold small">
+                      {{ s.ip_address|default:"Unknown IP" }}
+                      {% if s.session_key_hash == current_key_hash %}
+                        <span class="badge text-bg-success ms-1">This device</span>
+                      {% endif %}
+                    </div>
+                    <div class="text-muted" style="font-size: 0.72rem; max-width: 240px;" title="{{ s.user_agent }}">
+                      {{ s.user_agent|truncatechars:48|default:"Browser session" }}
+                    </div>
+                  </td>
+                  <td class="small text-muted">{{ s.last_active_at|date:"M d, H:i" }}</td>
+                  <td class="text-end">
+                    {% if s.session_key_hash != current_key_hash %}
+                      <form method="post" action="{% url 'accounts:revoke_session' s.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Revoke</button>
+                      </form>
+                    {% else %}
+                      <span class="text-muted small">Current</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="3" class="text-center text-muted py-4">No tracked sessions found.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

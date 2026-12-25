@@ -1,0 +1,36 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+  {% if not student %}
+    <div class="amu-card p-5 text-center text-muted small">No student profile is linked to your account.</div>
+  {% else %}
+    <div class="amu-card overflow-hidden">
+      <div class="p-3 px-4 border-bottom fw-bold small d-flex justify-content-between">
+        <span>My Course Attendance</span>
+        <span class="text-muted">Minimum target: {{ threshold }}%</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table amu-table mb-0">
+          <thead><tr><th>Course</th><th>Semester</th><th class="text-center">Present/Late/Excused</th><th class="text-center">Absent</th><th class="text-center">%</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for s in summaries %}
+              <tr>
+                <td><code>{{ s.registration.course_offering.course.course_code }}</code> {{ s.registration.course_offering.course.title }}</td>
+                <td class="small text-muted">{{ s.registration.semester.name }}</td>
+                <td class="text-center small">{{ s.attended }} / {{ s.total }}</td>
+                <td class="text-center small">{{ s.absent }}</td>
+                <td class="text-center fw-semibold">{{ s.percentage }}%</td>
+                <td>
+                  {% if s.total == 0 %}<span class="badge text-bg-light border">No sessions</span>
+                  {% elif s.is_low %}<span class="badge text-bg-danger">Below {{ threshold }}%</span>
+                  {% else %}<span class="badge text-bg-success">Good</span>{% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6" class="text-center text-muted py-4 small">No active registrations found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}

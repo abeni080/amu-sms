@@ -1,0 +1,53 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+  <div class="amu-card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-center">
+      <div class="col-md-5"><input type="search" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Search ID, name, or email..."></div>
+      <div class="col-md-4">
+        <select name="department" class="form-select form-select-sm">
+          <option value="">All Departments</option>
+          {% for d in departments %}
+            <option value="{{ d.pk }}" {% if selected_dept == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.code }} - {{ d.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 d-flex justify-content-md-end gap-2">
+        <button type="submit" class="btn btn-sm btn-outline-primary">Filter</button>
+        {% if can_manage %}<a href="{% url 'instructors:add' %}" class="btn btn-sm btn-amu"><i class="bi bi-person-plus"></i> Add</a>{% endif %}
+      </div>
+    </form>
+  </div>
+  <div class="amu-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-hover amu-table mb-0">
+        <thead><tr><th>Employee ID</th><th>Name</th><th>Department</th><th>Rank</th><th>Offerings</th><th class="text-end">Action</th></tr></thead>
+        <tbody>
+          {% for i in instructors %}
+            <tr>
+              <td><code>{{ i.employee_id }}</code></td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  {% if i.user.has_display_photo %}
+                    <img src="{% url 'accounts:user_avatar' i.user.pk %}" alt="" class="rounded-circle object-fit-cover border" style="width: 34px; height: 34px;">
+                  {% else %}
+                    <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center fw-bold small" style="width: 34px; height: 34px;">{{ i.user.initials }}</div>
+                  {% endif %}
+                  <div>
+                    <a href="{% url 'instructors:detail' i.pk %}" class="fw-semibold text-decoration-none">{{ i.user.full_display_name }}</a>
+                    <div class="small text-muted">{{ i.user.email }}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="small">{{ i.department.name }}</td>
+              <td class="small">{{ i.academic_rank }}</td>
+              <td><span class="badge text-bg-light border">{{ i.assignment_count }}</span></td>
+              <td class="text-end"><a href="{% url 'instructors:detail' i.pk %}" class="btn btn-sm btn-outline-primary">View</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="text-center text-muted py-4 small">No instructors registered yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

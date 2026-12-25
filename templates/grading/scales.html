@@ -1,0 +1,34 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+  {% for scale in scales %}
+    <div class="amu-card overflow-hidden mb-4">
+      <div class="p-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+        <div>
+          <span class="fw-bold">{{ scale.name }}</span>
+          {% if scale.is_default %}<span class="badge text-bg-success ms-1">Default</span>{% endif %}
+          <div class="small text-muted">{{ scale.description }}</div>
+        </div>
+        <a href="/django-admin/grading/gradingscale/{{ scale.pk }}/change/" class="btn btn-sm btn-outline-primary">Configure in Admin</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table amu-table mb-0">
+          <thead><tr><th>Letter</th><th>Score Range</th><th>Grade Point</th><th>Passing?</th><th>In GPA?</th><th>Description</th></tr></thead>
+          <tbody>
+            {% for e in scale.entries.all %}
+              <tr>
+                <td><strong>{{ e.letter_grade }}</strong></td>
+                <td class="small">{{ e.min_score }} &ndash; {{ e.max_score }}</td>
+                <td>{{ e.grade_point }}</td>
+                <td>{% if e.is_passing %}<span class="text-success">Yes</span>{% else %}<span class="text-danger">No</span>{% endif %}</td>
+                <td>{% if e.counts_in_gpa %}Yes{% else %}No{% endif %}</td>
+                <td class="small text-muted">{{ e.description }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% empty %}
+    <div class="amu-card p-5 text-center text-muted">No grading scales configured yet.</div>
+  {% endfor %}
+{% endblock %}

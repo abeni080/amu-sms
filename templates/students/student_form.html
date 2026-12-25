@@ -1,0 +1,78 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+  <div class="amu-card p-4" style="max-width: 920px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h2 class="h5 fw-bold mb-0">
+          {% if mode == "create" %}Register New Student{% else %}Edit Student: {{ student.student_id_number }}{% endif %}
+        </h2>
+        <small class="text-muted">
+          {% if mode == "create" %}
+            A unique Student ID and temporary login password will be generated automatically.
+          {% else %}
+            Update personal, academic placement, emergency contact, or photograph details.
+          {% endif %}
+        </small>
+      </div>
+      <a href="{% url 'students:list' %}" class="btn btn-sm btn-outline-secondary">Back to Directory</a>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" novalidate id="studentForm">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger small">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <div class="row g-3">
+        {% for field in form %}
+          <div class="col-md-{% if field.name == 'address' or field.name == 'photo' or field.name == 'photo_upload' %}12{% else %}6{% endif %}">
+            <label for="{{ field.id_for_label }}" class="form-label fw-semibold small">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+            {% for err in field.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-amu">
+          <i class="bi bi-check2-circle me-1"></i>
+          {% if mode == "create" %}Register Student{% else %}Save Changes{% endif %}
+        </button>
+        <a href="{% if mode == 'edit' %}{% url 'students:detail' student.pk %}{% else %}{% url 'students:list' %}{% endif %}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Dynamically filter Academic Program dropdown when Department changes
+  document.addEventListener("DOMContentLoaded", () => {
+    const deptSelect = document.getElementById("id_department");
+    const progSelect = document.getElementById("id_program");
+    if (!deptSelect || !progSelect) return;
+
+    const currentProgId = progSelect.value;
+    deptSelect.addEventListener("change", async () => {
+      const deptId = deptSelect.value;
+      progSelect.innerHTML = '<option value="">---------</option>';
+      if (!deptId) return;
+      try {
+        const res = await fetch(`{% url 'students:ajax_programs' %}?department_id=${encodeURIComponent(deptId)}`);
+        const data = await res.json();
+        data.programs.forEach((p) => {
+          const opt = document.createElement("option");
+          opt.value = p.id;
+          opt.textContent = `${p.name} (${p.degree_level} - ${p.admission_type})`;
+          if (String(p.id) === String(currentProgId)) opt.selected = true;
+          progSelect.appendChild(opt);
+        });
+      } catch (err) {
+        console.error("Could not load programs:", err);
+      }
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+  <div class="amu-card overflow-hidden">
+    <div class="p-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+      <h2 class="h6 fw-bold mb-0">University Role Matrix</h2>
+      <span class="text-muted small">Click a role to configure fine-grained permissions</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover amu-table mb-0">
+        <thead>
+          <tr>
+            <th>Role</th>
+            <th>Code</th>
+            <th>Permissions</th>
+            <th>Assigned Users</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for role in roles %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ role.name }}</div>
+                <div class="small text-muted">{{ role.description }}</div>
+              </td>
+              <td><code>{{ role.code }}</code></td>
+              <td><span class="badge bg-primary-subtle text-primary">{{ role.permission_count }}</span></td>
+              <td><span class="badge text-bg-light border">{{ role.user_count }}</span></td>
+              <td class="text-end">
+                <a href="{% url 'accounts:role_permissions' role.pk %}" class="btn btn-sm btn-outline-primary">
+                  Configure Permissions
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

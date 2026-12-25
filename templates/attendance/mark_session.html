@@ -1,0 +1,40 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+  <div class="amu-card overflow-hidden">
+    <form method="post">
+      {% csrf_token %}
+      <div class="p-3 px-4 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <span class="fw-bold">{{ offering.course.course_code }} [Sec {{ offering.section_code }}]</span>
+          <span class="text-muted small ms-2">{{ session.session_date|date:"M d, Y" }} &middot; {{ session.get_session_type_display }} {% if session.topic %}&mdash; {{ session.topic }}{% endif %}</span>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="{% url 'attendance:offering' offering.pk %}" class="btn btn-sm btn-outline-secondary">Back</a>
+          <button type="submit" class="btn btn-sm btn-amu">Save Attendance</button>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table amu-table mb-0">
+          <thead><tr><th>Student</th><th>Status</th><th>Remarks</th></tr></thead>
+          <tbody>
+            {% for row in rows %}
+              <tr>
+                <td><div class="fw-semibold small">{{ row.registration.student.user.full_display_name }}</div><code class="small">{{ row.registration.student.student_id_number }}</code></td>
+                <td style="min-width: 170px;">
+                  <select name="status_{{ row.registration.pk }}" class="form-select form-select-sm">
+                    {% for code, label in statuses %}
+                      <option value="{{ code }}" {% if row.record and row.record.status == code %}selected{% elif not row.record and code == 'present' %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                </td>
+                <td><input name="remarks_{{ row.registration.pk }}" value="{{ row.record.remarks|default:'' }}" class="form-control form-control-sm" placeholder="Optional note"></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="3" class="text-center text-muted py-4 small">No enrolled students.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </form>
+  </div>
+{% endblock %}

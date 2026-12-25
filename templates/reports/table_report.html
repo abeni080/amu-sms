@@ -1,0 +1,19 @@
+{% extends "layouts/print.html" %}
+{% block content %}
+  <div class="mb-3">
+    <h2 class="h5 fw-bold mb-0">{{ report_title }}</h2>
+    {% if report_subtitle %}<div class="small text-muted">{{ report_subtitle }}</div>{% endif %}
+  </div>
+  <div class="table-responsive">
+    <table class="table table-bordered table-sm amu-table mb-0">
+      <thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for r in rows %}
+          <tr>{% for cell in r %}<td class="small">{{ cell }}</td>{% endfor %}</tr>
+        {% empty %}
+          <tr><td colspan="{{ headers|length }}" class="text-center text-muted py-4 small">No data found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

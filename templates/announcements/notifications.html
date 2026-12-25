@@ -1,0 +1,33 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+  <div class="amu-card overflow-hidden">
+    <div class="p-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+      <span class="fw-bold small">Your Notification Inbox</span>
+      <form method="post" action="{% url 'announcements:mark_all_read' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-outline-primary">Mark All Read</button>
+      </form>
+    </div>
+    <ul class="list-group list-group-flush">
+      {% for n in notifications %}
+        <li class="list-group-item d-flex justify-content-between align-items-start gap-3 {% if not n.is_read %}bg-primary-subtle bg-opacity-25{% endif %}">
+          <div>
+            <div class="small fw-bold">
+              {% if not n.is_read %}<span class="badge bg-primary me-1">New</span>{% endif %}
+              {{ n.title }}
+              <span class="badge text-bg-light border ms-1">{{ n.get_category_display }}</span>
+            </div>
+            <div class="small text-muted mt-1">{{ n.message }}</div>
+            <div class="text-muted mt-1" style="font-size: 0.72rem;">{{ n.created_at|date:"M d, Y H:i" }}</div>
+          </div>
+          <form method="post" action="{% url 'announcements:mark_read' n.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-light border text-nowrap">{% if n.link_url %}Open{% elif not n.is_read %}Mark Read{% else %}Read{% endif %}</button>
+          </form>
+        </li>
+      {% empty %}
+        <li class="list-group-item text-center text-muted py-5 small">No notifications yet.</li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endblock %}

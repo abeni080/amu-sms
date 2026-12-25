@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: amu_sms_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-amu_sms}
+      POSTGRES_USER: ${DB_USER:-amu_sms_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-change-me-in-env}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-amu_sms_user} -d ${DB_NAME:-amu_sms}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    container_name: amu_sms_web
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DB_ENGINE: postgresql
+      DB_HOST: db
+      DB_PORT: "5432"
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+      - uploaded_media:/app/storage/uploads
+      - static_volume:/app/staticfiles
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py collectstatic --noinput &&
+             python manage.py runserver 0.0.0.0:8000"
+
+volumes:
+  postgres_data:
+  uploaded_media:
+  static_volume:

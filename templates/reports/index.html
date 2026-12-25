@@ -1,0 +1,119 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+  <div class="row g-4">
+    {% if can_own and own_student %}
+      <div class="col-md-6">
+        <div class="amu-card p-4 h-100 border-start border-4 border-warning">
+          <h2 class="h6 fw-bold mb-1">My Academic Transcript (Unofficial)</h2>
+          <p class="small text-muted mb-3">Preview, print, or download your published academic record as PDF.</p>
+          <div class="d-flex gap-2">
+            <a href="{% url 'reports:transcript' own_student.pk %}" class="btn btn-sm btn-amu">View / Print</a>
+            <a href="{% url 'reports:transcript' own_student.pk %}?format=pdf" class="btn btn-sm btn-outline-danger"><i class="bi bi-file-earmark-pdf me-1"></i>Download PDF</a>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if can_generate %}
+      <!-- Student Directory Report -->
+      <div class="col-md-6">
+        <div class="amu-card p-4 h-100">
+          <h2 class="h6 fw-bold mb-1"><i class="bi bi-people text-primary me-1"></i> Student List Report</h2>
+          <p class="small text-muted mb-3">Export active students filtered by department.</p>
+          <form method="get" action="{% url 'reports:students' %}" class="row g-2">
+            <div class="col-12">
+              <select name="department" class="form-select form-select-sm">
+                <option value="">All Departments</option>
+                {% for d in departments %}<option value="{{ d.pk }}">{{ d.code }} - {{ d.name }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-12 d-flex gap-2 mt-2">
+              <button name="format" value="html" class="btn btn-sm btn-light border">View / Print</button>
+              <button name="format" value="pdf" class="btn btn-sm btn-outline-danger">PDF</button>
+              <button name="format" value="xlsx" class="btn btn-sm btn-outline-success">Excel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Department Report -->
+      <div class="col-md-6">
+        <div class="amu-card p-4 h-100">
+          <h2 class="h6 fw-bold mb-1"><i class="bi bi-building text-primary me-1"></i> Department Summary Report</h2>
+          <p class="small text-muted mb-3">Enrollment counts, programs, and courses by department.</p>
+          <div class="d-flex gap-2">
+            <a href="{% url 'reports:departments' %}?format=html" class="btn btn-sm btn-light border">View / Print</a>
+            <a href="{% url 'reports:departments' %}?format=pdf" class="btn btn-sm btn-outline-danger">PDF</a>
+            <a href="{% url 'reports:departments' %}?format=xlsx" class="btn btn-sm btn-outline-success">Excel</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Registration Report -->
+      <div class="col-md-6">
+        <div class="amu-card p-4 h-100">
+          <h2 class="h6 fw-bold mb-1"><i class="bi bi-journal-check text-primary me-1"></i> Course Registration Report</h2>
+          <form method="get" action="{% url 'reports:registrations' %}" class="row g-2">
+            <div class="col-12">
+              <select name="semester" class="form-select form-select-sm">
+                <option value="">All Semesters</option>
+                {% for s in semesters %}<option value="{{ s.pk }}">{{ s.academic_year.label }} - {{ s.name }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-12 d-flex gap-2 mt-2">
+              <button name="format" value="html" class="btn btn-sm btn-light border">View / Print</button>
+              <button name="format" value="pdf" class="btn btn-sm btn-outline-danger">PDF</button>
+              <button name="format" value="xlsx" class="btn btn-sm btn-outline-success">Excel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Semester Results Report -->
+      <div class="col-md-6">
+        <div class="amu-card p-4 h-100">
+          <h2 class="h6 fw-bold mb-1"><i class="bi bi-award text-primary me-1"></i> Semester Results &amp; GPA Report</h2>
+          <form method="get" action="{% url 'reports:semester_results' %}" class="row g-2">
+            <div class="col-12">
+              <select name="semester" class="form-select form-select-sm">
+                <option value="">All Semesters</option>
+                {% for s in semesters %}<option value="{{ s.pk }}">{{ s.academic_year.label }} - {{ s.name }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-12 d-flex gap-2 mt-2">
+              <button name="format" value="html" class="btn btn-sm btn-light border">View / Print</button>
+              <button name="format" value="pdf" class="btn btn-sm btn-outline-danger">PDF</button>
+              <button name="format" value="xlsx" class="btn btn-sm btn-outline-success">Excel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Official Transcript Generator -->
+      <div class="col-12">
+        <div class="amu-card p-4">
+          <h2 class="h6 fw-bold mb-2"><i class="bi bi-file-earmark-text text-primary me-1"></i> Generate Official Academic Transcript</h2>
+          <div class="row g-2 align-items-center">
+            <div class="col-md-8">
+              <select id="transcriptStudentSelect" class="form-select form-select-sm">
+                {% for st in students %}
+                  <option value="{{ st.pk }}">{{ st.student_id_number }} &mdash; {{ st.user.full_display_name }}</option>
+                {% empty %}
+                  <option value="">No active students</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+              <button type="button" class="btn btn-sm btn-amu" id="openTranscriptHtml">Open Print View</button>
+              <button type="button" class="btn btn-sm btn-outline-danger" id="openTranscriptPdf">Export PDF</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="/static/js/reports.js"></script>
+{% endblock %}

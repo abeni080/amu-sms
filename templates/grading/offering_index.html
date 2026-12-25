@@ -1,0 +1,38 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="small text-muted">
+      Active Scale: <strong>{{ default_scale.name|default:"Not configured" }}</strong>
+    </div>
+    <div class="d-flex gap-2">
+      {% if "grading.approve" in USER_PERMS %}
+        <a href="{% url 'grading:scales' %}" class="btn btn-sm btn-outline-primary">Grading Scales</a>
+        <a href="{% url 'grading:history' %}" class="btn btn-sm btn-outline-secondary">Modification History</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="amu-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-hover amu-table mb-0">
+        <thead><tr><th>Offering</th><th>Semester</th><th>Weight Setup</th><th>Status Summary</th><th class="text-end">Action</th></tr></thead>
+        <tbody>
+          {% for r in rows %}
+            <tr>
+              <td><code>{{ r.offering.course.course_code }}</code> {{ r.offering.course.title|truncatechars:36 }} <span class="badge text-bg-light border">Sec {{ r.offering.section_code }}</span></td>
+              <td class="small">{{ r.offering.semester.name }}</td>
+              <td><span class="badge text-bg-{% if r.total_weight == 100 %}success{% else %}warning{% endif %}">{{ r.total_weight }}% / 100%</span></td>
+              <td class="small">
+                <span class="text-warning">{{ r.submitted }} submitted</span> &middot;
+                <span class="text-info">{{ r.approved }} approved</span> &middot;
+                <span class="text-success">{{ r.published }} published</span>
+              </td>
+              <td class="text-end"><a href="{% url 'grading:gradebook' r.offering.pk %}" class="btn btn-sm btn-amu">Open Gradebook</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-4 small">No assigned offerings found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

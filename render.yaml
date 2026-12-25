@@ -1,0 +1,38 @@
+# Render Blueprint for AMU Student Management System
+# Docs: https://render.com/docs/blueprint-spec
+
+databases:
+  - name: amu-sms-db
+    plan: free
+    databaseName: amu_sms
+    user: amu_sms_user
+
+services:
+  - type: web
+    name: amu-sms
+    runtime: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2"
+    healthCheckPath: "/health/"
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.production
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: amu-sms-db
+          property: connectionString
+      - key: SECURE_SSL_REDIRECT
+        value: "True"
+      - key: SESSION_COOKIE_SECURE
+        value: "True"
+      - key: CSRF_COOKIE_SECURE
+        value: "True"
+      - key: EMAIL_BACKEND
+        value: django.core.mail.backends.console.EmailBackend

@@ -1,0 +1,53 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+  <div class="amu-card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-center">
+      <div class="col-md-4"><input type="search" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Search course code or title..."></div>
+      <div class="col-md-3">
+        <select name="department" class="form-select form-select-sm">
+          <option value="">All Departments</option>
+          {% for d in departments %}
+            <option value="{{ d.pk }}" {% if selected_dept == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.code }} - {{ d.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select name="course_type" class="form-select form-select-sm">
+          <option value="">All Types</option>
+          {% for code, label in course_types %}
+            <option value="{{ code }}" {% if selected_type == code %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 d-flex justify-content-md-end gap-2">
+        <button type="submit" class="btn btn-sm btn-outline-primary">Filter</button>
+        {% if can_manage %}<a href="{% url 'academics:course_add' %}" class="btn btn-sm btn-amu"><i class="bi bi-plus-lg"></i> Add Course</a>{% endif %}
+      </div>
+    </form>
+  </div>
+  <div class="amu-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-hover amu-table mb-0">
+        <thead><tr><th>Code</th><th>Title</th><th>Department</th><th>Credits</th><th>Type</th><th>Prereqs</th><th class="text-end">Action</th></tr></thead>
+        <tbody>
+          {% for c in page_obj %}
+            <tr>
+              <td><code class="fw-semibold">{{ c.course_code }}</code></td>
+              <td><a href="{% url 'academics:course_detail' c.pk %}" class="fw-semibold text-decoration-none">{{ c.title }}</a></td>
+              <td class="small text-muted">{{ c.department.code }}</td>
+              <td class="small">{{ c.credit_hours }}</td>
+              <td><span class="badge text-bg-light border">{{ c.get_course_type_display }}</span></td>
+              <td class="small">{{ c.prereq_count }}</td>
+              <td class="text-end text-nowrap">
+                <a href="{% url 'academics:course_detail' c.pk %}" class="btn btn-sm btn-light border">Details</a>
+                {% if can_manage %}<a href="{% url 'academics:course_edit' c.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>{% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="7" class="text-center text-muted py-4">No courses found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+  <div class="amu-card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-center">
+      <div class="col-md-5">
+        <input type="search" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Search username, name, or email...">
+      </div>
+      <div class="col-md-2">
+        <select name="role" class="form-select form-select-sm">
+          <option value="">All Roles</option>
+          {% for role in roles %}
+            <option value="{{ role.code }}" {% if selected_role == role.code %}selected{% endif %}>{{ role.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select name="status" class="form-select form-select-sm">
+          <option value="">All Status</option>
+          <option value="active" {% if selected_status == "active" %}selected{% endif %}>Active</option>
+          <option value="inactive" {% if selected_status == "inactive" %}selected{% endif %}>Inactive</option>
+          <option value="locked" {% if selected_status == "locked" %}selected{% endif %}>Locked</option>
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2 justify-content-md-end">
+        <button type="submit" class="btn btn-sm btn-outline-primary">Filter</button>
+        <a href="{% url 'accounts:user_create' %}" class="btn btn-sm btn-amu">
+          <i class="bi bi-person-plus me-1"></i> New User
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <div class="amu-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-hover amu-table mb-0">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Email</th>
+            <th>Role(s)</th>
+            <th>Status</th>
+            <th>Last Login</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in page_obj %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  {% if u.has_display_photo %}
+                    <img src="{% url 'accounts:user_avatar' u.pk %}" alt="" class="rounded-circle object-fit-cover border" style="width: 34px; height: 34px;">
+                  {% else %}
+                    <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center fw-bold small" style="width: 34px; height: 34px;">{{ u.initials }}</div>
+                  {% endif %}
+                  <div>
+                    <a href="{% url 'accounts:user_detail' u.pk %}" class="fw-semibold text-decoration-none">
+                      {{ u.full_display_name }}
+                    </a>
+                    <div class="small text-muted">@{{ u.username }}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="small">{{ u.email }}</td>
+              <td>
+                {% for ur in u.user_roles.all %}
+                  <span class="badge bg-primary-subtle text-primary">{{ ur.role.name }}</span>
+                {% empty %}
+                  <span class="text-muted small">None</span>
+                {% endfor %}
+              </td>
+              <td>
+                {% if not u.is_active %}
+                  <span class="badge text-bg-secondary">Inactive</span>
+                {% elif u.is_locked %}
+                  <span class="badge text-bg-danger">Locked</span>
+                {% else %}
+                  <span class="badge text-bg-success">Active</span>
+                {% endif %}
+              </td>
+              <td class="small text-muted">{{ u.last_login|date:"M d, Y H:i"|default:"Never" }}</td>
+              <td class="text-end">
+                <a href="{% url 'accounts:user_detail' u.pk %}" class="btn btn-sm btn-light border">View</a>
+                <a href="{% url 'accounts:user_edit' u.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="text-center text-muted py-4">No users match your filter criteria.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if page_obj.has_other_pages %}
+      <div class="p-3 border-top d-flex justify-content-between align-items-center small">
+        <span class="text-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        <div class="btn-group btn-group-sm">
+          {% if page_obj.has_previous %}
+            <a class="btn btn-outline-secondary" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&role={{ selected_role }}&status={{ selected_status }}">Previous</a>
+          {% endif %}
+          {% if page_obj.has_next %}
+            <a class="btn btn-outline-secondary" href="?page={{ page_obj.next_page_number }}&q={{ query }}&role={{ selected_role }}&status={{ selected_status }}">Next</a>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

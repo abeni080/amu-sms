@@ -1,0 +1,149 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+  {% if one_time_creds %}
+    <div class="alert alert-warning border-warning mb-4" role="alert">
+      <div class="fw-bold mb-1"><i class="bi bi-key me-1"></i> One-Time Student Portal Credentials (copy now &mdash; shown only once)</div>
+      <div class="small">
+        <strong>Student ID:</strong> <code>{{ one_time_creds.student_id }}</code> &nbsp;|&nbsp;
+        <strong>Username:</strong> <code>{{ one_time_creds.username }}</code> &nbsp;|&nbsp;
+        <strong>Temporary Password:</strong> <code>{{ one_time_creds.temp_password }}</code>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="row g-4">
+    <!-- Left Profile Card -->
+    <div class="col-lg-4">
+      <div class="amu-card p-4 text-center">
+        {% if student.photo %}
+          <img
+            src="{% url 'students:photo' student.pk %}"
+            alt="Photo of {{ student.user.full_display_name }}"
+            class="rounded-circle object-fit-cover border shadow-sm mb-3"
+            style="width: 132px; height: 132px;"
+          >
+        {% else %}
+          <div class="rounded-circle bg-primary-subtle text-primary mx-auto d-flex align-items-center justify-content-center fw-bold fs-1 mb-3" style="width: 132px; height: 132px;">
+            {{ student.user.first_name|first|upper }}{{ student.user.last_name|first|upper }}
+          </div>
+        {% endif %}
+
+        <h2 class="h5 fw-bold mb-1">{{ student.user.full_display_name }}</h2>
+        <div class="mb-2"><code class="fs-6 fw-semibold">{{ student.student_id_number }}</code></div>
+        <div class="mb-3">
+          <span class="badge text-bg-{{ student.status_badge_class }}">{{ student.get_academic_status_display }}</span>
+          {% if student.deleted_at %}<span class="badge text-bg-secondary ms-1">Archived</span>{% endif %}
+        </div>
+
+        <div class="text-start small border-top pt-3">
+          <div class="mb-1"><strong>College:</strong> {{ student.department.college.name }}</div>
+          <div class="mb-1"><strong>Department:</strong> {{ student.department.name }}</div>
+          <div class="mb-1"><strong>Program:</strong> {{ student.program.name }} ({{ student.program.degree_level }})</div>
+          <div class="mb-1"><strong>Year Level:</strong> Year {{ student.current_year_level }}</div>
+          <div class="mb-0"><strong>Admission Year:</strong> {{ student.admission_year }}</div>
+        </div>
+
+        {% if can_manage %}
+          <div class="d-flex flex-wrap gap-2 justify-content-center mt-4 pt-3 border-top">
+            <a href="{% url 'students:edit' student.pk %}" class="btn btn-sm btn-amu">
+              <i class="bi bi-pencil me-1"></i> Edit Record
+            </a>
+            {% if student.deleted_at %}
+              <form method="post" action="{% url 'students:restore' student.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-success">Restore</button>
+              </form>
+            {% else %}
+              <form method="post" action="{% url 'students:archive' student.pk %}">
+                {% csrf_token %}
+                <button
+                  type="submit"
+                  class="btn btn-sm btn-outline-danger"
+                  data-confirm="Archive student {{ student.student_id_number }}? Records remain safely preserved for audit and transcripts."
+                  data-confirm-title="Archive Student Record"
+                  data-confirm-button="Archive"
+                >
+                  Archive
+                </button>
+              </form>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Right Details + Status History -->
+    <div class="col-lg-8">
+      <div class="amu-card p-4 mb-4">
+        <h3 class="h6 fw-bold mb-3">Personal &amp; Contact Information</h3>
+        <div class="row g-3 small">
+          <div class="col-md-6"><strong>Username:</strong> {{ student.user.username }}</div>
+          <div class="col-md-6"><strong>Email:</strong> {{ student.user.email }}</div>
+          <div class="col-md-6"><strong>Phone:</strong> {{ student.user.phone|default:"-" }}</div>
+          <div class="col-md-6"><strong>Gender:</strong> {{ student.get_gender_display|default:"-" }}</div>
+          <div class="col-md-6"><strong>Date of Birth:</strong> {{ student.date_of_birth|date:"M d, Y"|default:"-" }}</div>
+          <div class="col-md-6"><strong>Nationality:</strong> {{ student.nationality|default:"-" }}</div>
+          <div class="col-md-6"><strong>Region:</strong> {{ student.region|default:"-" }}</div>
+          <div class="col-md-6"><strong>Address:</strong> {{ student.address|default:"-" }}</div>
+          <div class="col-12 border-top pt-3 mt-2">
+            <strong>Emergency Contact:</strong>
+            {{ student.emergency_contact_name|default:"-" }}
+            {% if student.emergency_contact_relation %}({{ student.emergency_contact_relation }}){% endif %}
+            {% if student.emergency_contact_phone %}&mdash; {{ student.emergency_contact_phone }}{% endif %}
+          </div>
+        </div>
+      </div>
+
+      {% if can_manage %}
+        <div class="amu-card p-4 mb-4">
+          <h3 class="h6 fw-bold mb-3">Update Academic Status</h3>
+          <form method="post" action="{% url 'students:status_change' student.pk %}">
+            {% csrf_token %}
+            <div class="row g-2">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">{{ status_form.new_status.label }}</label>
+                {{ status_form.new_status }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">{{ status_form.semester.label }}</label>
+                {{ status_form.semester }}
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-semibold">{{ status_form.reason.label }}</label>
+                {{ status_form.reason }}
+              </div>
+            </div>
+            <button type="submit" class="btn btn-sm btn-amu mt-3">Record Status Change</button>
+          </form>
+        </div>
+      {% endif %}
+
+      <div class="amu-card overflow-hidden">
+        <div class="p-3 px-4 border-bottom fw-bold small">Academic Status History</div>
+        <div class="table-responsive">
+          <table class="table amu-table mb-0">
+            <thead><tr><th>Date</th><th>Change</th><th>Reason</th><th>Recorded By</th></tr></thead>
+            <tbody>
+              {% for h in status_history %}
+                <tr>
+                  <td class="small text-muted text-nowrap">{{ h.created_at|date:"M d, Y H:i" }}</td>
+                  <td class="small">
+                    {% if h.previous_status %}
+                      <span class="text-muted">{{ h.get_previous_status_display }}</span> &rarr;
+                    {% endif %}
+                    <strong>{{ h.get_new_status_display }}</strong>
+                  </td>
+                  <td class="small">{{ h.reason }}</td>
+                  <td class="small text-muted">{{ h.changed_by.username|default:"system" }}</td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="4" class="text-center text-muted py-3 small">No status history recorded.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

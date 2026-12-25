@@ -1,0 +1,123 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+  {% if not student %}
+    <div class="amu-card p-5 text-center">
+      <h2 class="h5 fw-bold mb-2">No Student Profile Linked</h2>
+      <p class="text-muted small mb-0">
+        Your account does not yet have a linked student record. Please contact the Registrar office.
+      </p>
+    </div>
+  {% elif not active_semester %}
+    <div class="amu-card p-5 text-center">
+      <h2 class="h5 fw-bold mb-2">No Active Semester</h2>
+      <p class="text-muted small mb-0">Course registration is not currently open because no semester is active.</p>
+    </div>
+  {% else %}
+    <!-- Credit Load Meter -->
+    <div class="amu-card p-4 mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <div>
+          <span class="fw-bold">{{ active_semester.academic_year.label }} &mdash; {{ active_semester.name }}</span>
+          <div class="small text-muted">{{ student.student_id_number }} &middot; {{ student.program.name }}</div>
+        </div>
+        <div class="text-end">
+          <span class="fw-bold fs-5">{{ current_credits }}</span>
+          <span class="text-muted small">/ {{ max_credits }} max cr (min {{ min_credits }} cr)</span>
+        </div>
+      </div>
+      <div class="progress" style="height: 10px;">
+        <div class="progress-bar {% if current_credits < min_credits %}bg-warning{% else %}bg-success{% endif %}" style="width: {{ credit_percent }}%;"></div>
+      </div>
+    </div>
+
+    <!-- My Registered Courses -->
+    <div class="amu-card overflow-hidden mb-4">
+      <div class="p-3 px-4 border-bottom fw-bold small">My Registered Courses ({{ my_regs|length }})</div>
+      <div class="table-responsive">
+        <table class="table amu-table mb-0">
+          <thead><tr><th>Course</th><th>Section</th><th>Credits</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+          <tbody>
+            {% for r in my_regs %}
+              <tr>
+                <td>
+                  <code class="fw-semibold">{{ r.course_offering.course.course_code }}</code>
+                  <span class="ms-1">{{ r.course_offering.course.title }}</span>
+                </td>
+                <td class="small">{{ r.course_offering.section_code }}</td>
+                <td class="small">{{ r.course_offering.course.credit_hours }}</td>
+                <td>
+                  <span class="badge text-bg-{{ r.status_badge_class }}">{{ r.get_status_display }}</span>
+                  {% if r.is_override %}<span class="badge text-bg-dark ms-1">Override</span>{% endif %}
+                  {% if r.rejection_reason %}<div class="text-danger small mt-1">{{ r.rejection_reason }}</div>{% endif %}
+                </td>
+                <td class="text-end">
+                  {% if r.status != 'completed' %}
+                    <form method="post" action="{% url 'registration:drop' r.pk %}">
+                      {% csrf_token %}
+                      <button
+                        type="submit"
+                        class="btn btn-sm btn-outline-danger"
+                        data-confirm="Drop {{ r.course_offering.course.course_code }} from your semester registration?"
+                        data-confirm-title="Drop Course"
+                        data-confirm-button="Drop"
+                      >Drop</button>
+                    </form>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="text-center text-muted py-4 small">You have not registered for any courses this semester.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Available Offerings -->
+    <div class="amu-card overflow-hidden">
+      <div class="p-3 px-4 border-bottom fw-bold small">Available Course Offerings</div>
+      <div class="table-responsive">
+        <table class="table table-hover amu-table mb-0">
+          <thead><tr><th>Course</th><th>Sec / Room</th><th>Credits</th><th>Seats</th><th>Eligibility</th><th class="text-end">Action</th></tr></thead>
+          <tbody>
+            {% for row in available_offerings %}
+              <tr>
+                <td>
+                  <code class="fw-semibold">{{ row.offering.course.course_code }}</code>
+                  <div class="small text-muted">{{ row.offering.course.title }}</div>
+                </td>
+                <td class="small">
+                  Sec {{ row.offering.section_code }} &middot; {{ row.offering.room|default:"TBA" }}
+                  {% if row.offering.schedule_summary %}<div class="text-muted">{{ row.offering.schedule_summary }}</div>{% endif %}
+                </td>
+                <td class="small">{{ row.offering.course.credit_hours }}</td>
+                <td class="small">{{ row.enrolled_count }}/{{ row.offering.capacity }}</td>
+                <td class="small">
+                  {% if row.eligible %}
+                    <span class="badge text-bg-success">Eligible</span>
+                  {% else %}
+                    {% for err in row.errors %}
+                      <div class="text-danger"><i class="bi bi-exclamation-circle me-1"></i>{{ err }}</div>
+                    {% endfor %}
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  {% if row.eligible %}
+                    <form method="post" action="{% url 'registration:enroll' row.offering.pk %}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-sm btn-amu">Register</button>
+                    </form>
+                  {% else %}
+                    <button type="button" class="btn btn-sm btn-light border" disabled>Unavailable</button>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6" class="text-center text-muted py-4 small">No offerings scheduled for this semester.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}

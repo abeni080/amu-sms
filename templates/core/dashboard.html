@@ -1,0 +1,280 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block content %}
+  <!-- Welcome Header -->
+  <div class="amu-card p-4 mb-4 border-start border-4 border-warning">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <span class="badge bg-primary-subtle text-primary mb-2">{{ PRIMARY_ROLE_NAME }} Dashboard</span>
+        <h2 class="h4 fw-bold mb-1">Welcome, {{ request.user.full_display_name }}</h2>
+        <p class="text-muted mb-0">
+          {{ INSTITUTION_NAME }} &mdash; {{ ACTIVE_PERIOD_LABEL }}
+        </p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{% url 'accounts:profile' %}" class="btn btn-sm btn-outline-primary">
+          <i class="bi bi-person-circle me-1"></i> My Profile
+        </a>
+        {% if "users.manage" in USER_PERMS %}
+          <a href="{% url 'accounts:user_create' %}" class="btn btn-sm btn-amu">
+            <i class="bi bi-person-plus me-1"></i> New User
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if dashboard_variant == "super_admin" %}
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-xl-3">
+        <div class="amu-card amu-stat-card">
+          <div class="amu-stat-icon bg-primary-subtle text-primary"><i class="bi bi-people"></i></div>
+          <div>
+            <div class="amu-stat-label">Total Users</div>
+            <div class="amu-stat-value">{{ total_users }}</div>
+            <small class="text-success">{{ active_users }} active</small>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="amu-card amu-stat-card">
+          <div class="amu-stat-icon bg-warning-subtle text-warning"><i class="bi bi-shield-lock"></i></div>
+          <div>
+            <div class="amu-stat-label">System Roles</div>
+            <div class="amu-stat-value">{{ total_roles }}</div>
+            <small class="text-muted">{{ locked_users }} locked account(s)</small>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="amu-card amu-stat-card">
+          <div class="amu-stat-icon bg-info-subtle text-info"><i class="bi bi-laptop"></i></div>
+          <div>
+            <div class="amu-stat-label">Active Sessions</div>
+            <div class="amu-stat-value">{{ active_sessions_count }}</div>
+            <small class="text-muted">Tracked server-side</small>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="amu-card amu-stat-card">
+          <div class="amu-stat-icon {% if db_ok %}bg-success-subtle text-success{% else %}bg-danger-subtle text-danger{% endif %}">
+            <i class="bi bi-database-check"></i>
+          </div>
+          <div>
+            <div class="amu-stat-label">Database</div>
+            <div class="amu-stat-value">{{ db_vendor }}</div>
+            <small class="{% if db_ok %}text-success{% else %}text-danger{% endif %}">
+              {% if db_ok %}Healthy{% else %}Issue{% endif %} &middot; {{ settings_count }} rules
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="amu-card overflow-hidden">
+      <div class="p-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+        <h3 class="h6 fw-bold mb-0">Recent Security &amp; Audit Activity</h3>
+        <a href="{% url 'accounts:audit_logs' %}" class="btn btn-sm btn-outline-primary">View All Logs</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover amu-table mb-0">
+          <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Details</th></tr></thead>
+          <tbody>
+            {% for log in recent_audit_logs %}
+              <tr>
+                <td class="small text-muted text-nowrap">{{ log.created_at|date:"M d, H:i" }}</td>
+                <td class="small fw-semibold">{{ log.user.username|default:"anonymous" }}</td>
+                <td><span class="badge text-bg-light border">{{ log.action }}</span></td>
+                <td class="small">{{ log.description }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-center text-muted py-4">No audit events recorded yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% elif dashboard_variant == "registrar" %}
+    <div class="amu-card p-4">
+      <h3 class="h6 fw-bold mb-2">Registrar Workspace</h3>
+      <p class="text-muted small mb-0">
+        Your Registrar access is active. Student registration (Phase 5), academic structure (Phase 6),
+        course registration approvals (Phase 7), and grade publishing (Phase 8) will appear here as each phase is completed.
+      </p>
+    </div>
+  {% elif dashboard_variant == "department_head" %}
+    <div class="amu-card p-4">
+      <h3 class="h6 fw-bold mb-2">Department Head Workspace</h3>
+      <p class="text-muted small mb-0">
+        Your Department Head access is active. Department offerings, teaching assignments,
+        registration approvals, and grade reviews will unlock in Phases 6&ndash;8.
+      </p>
+    </div>
+  {% elif dashboard_variant == "instructor" %}
+    <div class="amu-card p-4">
+      <h3 class="h6 fw-bold mb-2">Instructor Workspace</h3>
+      <p class="text-muted small mb-0">
+        Your Instructor access is active. Assigned courses, assessment setup, mark entry (Phase 8),
+        and attendance tracking (Phase 10) will appear here.
+      </p>
+    </div>
+  {% else %}
+    {% if student_profile %}
+      <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3">
+          <div class="amu-card amu-stat-card">
+            <div class="amu-stat-icon bg-primary-subtle text-primary"><i class="bi bi-journal-check"></i></div>
+            <div>
+              <div class="amu-stat-label">Registered Courses</div>
+              <div class="amu-stat-value">{{ current_regs|length }}</div>
+              <small class="text-muted">{{ current_credits }} credits this term</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <div class="amu-card amu-stat-card">
+            <div class="amu-stat-icon bg-warning-subtle text-warning"><i class="bi bi-graph-up"></i></div>
+            <div>
+              <div class="amu-stat-label">Latest Term GPA</div>
+              <div class="amu-stat-value">{{ latest_summary.semester_gpa|default:"0.00" }}</div>
+              <small class="text-muted">{{ latest_summary.semester.name|default:"No results yet" }}</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <div class="amu-card amu-stat-card">
+            <div class="amu-stat-icon bg-success-subtle text-success"><i class="bi bi-award"></i></div>
+            <div>
+              <div class="amu-stat-label">Cumulative CGPA</div>
+              <div class="amu-stat-value">{{ latest_summary.cgpa|default:"0.00" }}</div>
+              <small class="text-muted">Earned: {{ latest_summary.cumulative_credits_earned|default:"0.00" }} cr</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <div class="amu-card amu-stat-card">
+            <div class="amu-stat-icon bg-info-subtle text-info"><i class="bi bi-calendar2-check"></i></div>
+            <div>
+              <div class="amu-stat-label">Attendance / Status</div>
+              <div class="amu-stat-value fs-6">
+                {% if avg_attendance is not None %}{{ avg_attendance }}% &middot; {% endif %}{{ student_profile.get_academic_status_display }}
+              </div>
+              <small class="text-muted">Year {{ student_profile.current_year_level }}</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Student Profile Card + Current Courses -->
+        <div class="col-lg-4">
+          <div class="amu-card p-4 text-center mb-4">
+            {% if student_profile.user.has_display_photo %}
+              <img src="{% url 'accounts:user_avatar' student_profile.user.pk %}" alt="" class="rounded-circle object-fit-cover border mb-3" style="width: 96px; height: 96px;">
+            {% else %}
+              <div class="rounded-circle bg-primary-subtle text-primary mx-auto d-flex align-items-center justify-content-center fw-bold fs-3 mb-3" style="width: 96px; height: 96px;">
+                {{ student_profile.user.initials }}
+              </div>
+            {% endif %}
+            <div class="fw-bold">{{ student_profile.user.full_display_name }}</div>
+            <code class="d-block small mb-2">{{ student_profile.student_id_number }}</code>
+            <div class="small text-muted mb-3">
+              {{ student_profile.department.name }}<br>
+              {{ student_profile.program.name }} ({{ student_profile.program.degree_level }})
+            </div>
+            <div class="d-flex justify-content-center gap-2">
+              <a href="{% url 'students:detail' student_profile.pk %}" class="btn btn-sm btn-outline-primary">Full Profile</a>
+              <a href="{% url 'grading:my_results' %}" class="btn btn-sm btn-amu">My Results</a>
+            </div>
+          </div>
+
+          <div class="amu-card overflow-hidden">
+            <div class="p-3 px-4 border-bottom fw-bold small d-flex justify-content-between align-items-center">
+              <span>Current Courses</span>
+              <a href="{% url 'registration:my_courses' %}" class="small text-decoration-none">Manage</a>
+            </div>
+            <ul class="list-group list-group-flush small">
+              {% for r in current_regs %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                  <span><code>{{ r.course_offering.course.course_code }}</code> {{ r.course_offering.course.title|truncatechars:22 }}</span>
+                  <span class="badge text-bg-{{ r.status_badge_class }}">{{ r.get_status_display }}</span>
+                </li>
+              {% empty %}
+                <li class="list-group-item text-muted text-center py-3">No courses registered this term.</li>
+              {% endfor %}
+            </ul>
+          </div>
+
+          <div class="amu-card overflow-hidden mt-4">
+            <div class="p-3 px-4 border-bottom fw-bold small d-flex justify-content-between align-items-center">
+              <span>Announcements</span>
+              <a href="{% url 'announcements:list' %}" class="small text-decoration-none">View All</a>
+            </div>
+            <ul class="list-group list-group-flush small">
+              {% for ann in recent_announcements %}
+                <li class="list-group-item">
+                  <div class="fw-semibold">{{ ann.title }}</div>
+                  <div class="text-muted">{{ ann.content|truncatechars:70 }}</div>
+                </li>
+              {% empty %}
+                <li class="list-group-item text-muted text-center py-3">No recent announcements.</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+
+        <!-- GPA Chart + Published Results -->
+        <div class="col-lg-8">
+          <div class="amu-card p-4 mb-4">
+            <h3 class="h6 fw-bold mb-3">GPA &amp; CGPA Trend</h3>
+            {% if gpa_chart_data.labels %}
+              <div style="height: 220px;"><canvas id="gpaTrendChart"></canvas></div>
+              {{ gpa_chart_data|json_script:"gpaChartData" }}
+            {% else %}
+              <div class="text-center text-muted small py-5">Your GPA trend chart will appear once semester grades are published.</div>
+            {% endif %}
+          </div>
+
+          <div class="amu-card overflow-hidden">
+            <div class="p-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+              <h3 class="h6 fw-bold mb-0">Recently Published Results</h3>
+              <a href="{% url 'grading:my_results' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="table-responsive">
+              <table class="table amu-table mb-0">
+                <thead><tr><th>Course</th><th>Semester</th><th class="text-center">Grade</th><th class="text-center">GP</th></tr></thead>
+                <tbody>
+                  {% for g in recent_grades %}
+                    <tr>
+                      <td class="small"><code>{{ g.registration.course_offering.course.course_code }}</code> {{ g.registration.course_offering.course.title|truncatechars:30 }}</td>
+                      <td class="small text-muted">{{ g.registration.semester.name }}</td>
+                      <td class="text-center"><span class="badge text-bg-dark">{{ g.letter_grade|default:g.special_mark }}</span></td>
+                      <td class="text-center small fw-semibold">{{ g.grade_point|default:"-" }}</td>
+                    </tr>
+                  {% empty %}
+                    <tr><td colspan="4" class="text-center text-muted py-4 small">No published results yet.</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="amu-card p-4">
+        <h3 class="h6 fw-bold mb-2">Student Portal</h3>
+        <p class="text-muted small mb-0">
+          Your student account does not yet have a linked student record. Please contact the Registrar office.
+        </p>
+      </div>
+    {% endif %}
+  {% endif %}
+{% endblock %}
+
+{% block extra_js %}
+  {% if dashboard_variant == "student" and gpa_chart_data.labels %}
+    <script src="{% static 'js/gpa-chart.js' %}"></script>
+  {% endif %}
+{% endblock %}

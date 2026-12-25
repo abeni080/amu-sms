@@ -1,0 +1,35 @@
+/* Clean A4 print styling for transcripts and academic reports */
+@media print {
+  .amu-sidebar,
+  .amu-topbar,
+  .amu-footer,
+  .amu-sidebar-backdrop,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    font-size: 11pt;
+  }
+
+  .amu-main {
+    margin-left: 0 !important;
+  }
+
+  .amu-content {
+    padding: 0 !important;
+  }
+
+  .amu-card {
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+}

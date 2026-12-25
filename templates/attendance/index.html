@@ -1,0 +1,25 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="small text-muted">Minimum attendance threshold: <strong>{{ threshold }}%</strong></div>
+  </div>
+  <div class="amu-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-hover amu-table mb-0">
+        <thead><tr><th>Course Offering</th><th>Semester</th><th>Sessions</th><th class="text-end">Action</th></tr></thead>
+        <tbody>
+          {% for o in offerings %}
+            <tr>
+              <td><code>{{ o.course.course_code }}</code> {{ o.course.title }} <span class="badge text-bg-light border">Sec {{ o.section_code }}</span></td>
+              <td class="small">{{ o.semester.name }}</td>
+              <td><span class="badge bg-primary-subtle text-primary">{{ o.session_count }}</span></td>
+              <td class="text-end"><a href="{% url 'attendance:offering' o.pk %}" class="btn btn-sm btn-amu">Open Attendance</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-center text-muted py-4 small">No assigned offerings found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

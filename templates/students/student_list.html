@@ -1,0 +1,131 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+  <!-- Search & Filters -->
+  <div class="amu-card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-center">
+      <div class="col-md-3">
+        <input type="search" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Search ID, name, or email...">
+      </div>
+      <div class="col-md-2">
+        <select name="department" class="form-select form-select-sm">
+          <option value="">All Departments</option>
+          {% for d in departments %}
+            <option value="{{ d.pk }}" {% if selected_dept == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.code }} - {{ d.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select name="status" class="form-select form-select-sm">
+          <option value="">All Status</option>
+          {% for code, label in statuses %}
+            <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-1">
+        <select name="year_level" class="form-select form-select-sm">
+          <option value="">Yr</option>
+          {% for y in "123456" %}
+            <option value="{{ y }}" {% if selected_year == y %}selected{% endif %}>Y{{ y }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select name="sort" class="form-select form-select-sm">
+          <option value="id" {% if selected_sort == "id" %}selected{% endif %}>Sort: ID (A-Z)</option>
+          <option value="-id" {% if selected_sort == "-id" %}selected{% endif %}>Sort: ID (Z-A)</option>
+          <option value="name" {% if selected_sort == "name" %}selected{% endif %}>Sort: Name (A-Z)</option>
+          <option value="year" {% if selected_sort == "year" %}selected{% endif %}>Sort: Year Level</option>
+          <option value="recent" {% if selected_sort == "recent" %}selected{% endif %}>Sort: Newest</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-flex gap-2 justify-content-md-end">
+        <button type="submit" class="btn btn-sm btn-outline-primary">Apply</button>
+        {% if "students.manage" in USER_PERMS %}
+          <a href="{% url 'students:register' %}" class="btn btn-sm btn-amu">
+            <i class="bi bi-person-plus"></i> Register
+          </a>
+        {% endif %}
+      </div>
+      {% if "students.manage" in USER_PERMS %}
+        <div class="col-12 mt-1">
+          <div class="form-check form-check-inline small">
+            <input class="form-check-input" type="checkbox" name="archived" value="1" id="archivedToggle" {% if show_archived %}checked{% endif %} onchange="this.form.submit()">
+            <label class="form-check-label text-muted" for="archivedToggle">Show archived students</label>
+          </div>
+        </div>
+      {% endif %}
+    </form>
+  </div>
+
+  <!-- Students Table -->
+  <div class="amu-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-hover amu-table mb-0">
+        <thead>
+          <tr>
+            <th>Student ID</th>
+            <th>Full Name</th>
+            <th>Department / Program</th>
+            <th>Year</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in page_obj %}
+            <tr>
+              <td><code class="fw-semibold">{{ s.student_id_number }}</code></td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  {% if s.photo %}
+                    <img src="{% url 'students:photo' s.pk %}" alt="" class="rounded-circle object-fit-cover border" style="width: 34px; height: 34px;">
+                  {% else %}
+                    <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center fw-bold small" style="width: 34px; height: 34px;">
+                      {{ s.user.first_name|first|upper }}{{ s.user.last_name|first|upper }}
+                    </div>
+                  {% endif %}
+                  <div>
+                    <a href="{% url 'students:detail' s.pk %}" class="fw-semibold text-decoration-none">{{ s.user.full_display_name }}</a>
+                    <div class="small text-muted">{{ s.user.email }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="small fw-medium">{{ s.department.name }}</div>
+                <div class="small text-muted">{{ s.program.name }} ({{ s.program.degree_level }})</div>
+              </td>
+              <td class="small">Year {{ s.current_year_level }}</td>
+              <td>
+                <span class="badge text-bg-{{ s.status_badge_class }}">{{ s.get_academic_status_display }}</span>
+                {% if s.deleted_at %}<span class="badge text-bg-secondary ms-1">Archived</span>{% endif %}
+              </td>
+              <td class="text-end text-nowrap">
+                <a href="{% url 'students:detail' s.pk %}" class="btn btn-sm btn-light border">Profile</a>
+                {% if "students.manage" in USER_PERMS %}
+                  <a href="{% url 'students:edit' s.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="text-center text-muted py-5">No student records found matching your criteria.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if page_obj.has_other_pages %}
+      <div class="p-3 border-top d-flex justify-content-between align-items-center small">
+        <span class="text-muted">Showing page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} ({{ page_obj.paginator.count }} total)</span>
+        <div class="btn-group btn-group-sm">
+          {% if page_obj.has_previous %}
+            <a class="btn btn-outline-secondary" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&department={{ selected_dept }}&status={{ selected_status }}&year_level={{ selected_year }}&sort={{ selected_sort }}{% if show_archived %}&archived=1{% endif %}">Previous</a>
+          {% endif %}
+          {% if page_obj.has_next %}
+            <a class="btn btn-outline-secondary" href="?page={{ page_obj.next_page_number }}&q={{ query }}&department={{ selected_dept }}&status={{ selected_status }}&year_level={{ selected_year }}&sort={{ selected_sort }}{% if show_archived %}&archived=1{% endif %}">Next</a>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

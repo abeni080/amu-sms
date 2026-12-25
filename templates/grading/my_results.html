@@ -1,0 +1,120 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block content %}
+  {% if not student %}
+    <div class="amu-card p-5 text-center text-muted small">
+      No student profile is linked to your account. Please contact the Registrar office.
+    </div>
+  {% else %}
+    <!-- Summary KPI Strip -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-xl-3">
+        <div class="amu-card amu-stat-card">
+          <div class="amu-stat-icon bg-primary-subtle text-primary"><i class="bi bi-award"></i></div>
+          <div>
+            <div class="amu-stat-label">Cumulative CGPA</div>
+            <div class="amu-stat-value">{{ latest_summary.cgpa|default:"0.00" }}</div>
+            <small class="text-muted">Official published results</small>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="amu-card amu-stat-card">
+          <div class="amu-stat-icon bg-warning-subtle text-warning"><i class="bi bi-graph-up"></i></div>
+          <div>
+            <div class="amu-stat-label">Latest Term GPA</div>
+            <div class="amu-stat-value">{{ latest_summary.semester_gpa|default:"0.00" }}</div>
+            <small class="text-muted">{{ latest_summary.semester.name|default:"No published term" }}</small>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="amu-card amu-stat-card">
+          <div class="amu-stat-icon bg-success-subtle text-success"><i class="bi bi-check2-circle"></i></div>
+          <div>
+            <div class="amu-stat-label">Credits Earned</div>
+            <div class="amu-stat-value">{{ latest_summary.cumulative_credits_earned|default:"0.00" }}</div>
+            <small class="text-muted">Attempted: {{ latest_summary.cumulative_credits_attempted|default:"0.00" }}</small>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="amu-card amu-stat-card">
+          <div class="amu-stat-icon bg-info-subtle text-info"><i class="bi bi-shield-check"></i></div>
+          <div>
+            <div class="amu-stat-label">Academic Standing</div>
+            <div class="amu-stat-value fs-6">{{ latest_summary.standing_status|default:student.get_academic_status_display }}</div>
+            <small class="text-muted">{{ student.student_id_number }}</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if gpa_chart_data.labels %}
+      <div class="amu-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 fw-bold mb-0">GPA &amp; CGPA Progression</h2>
+          <button type="button" class="btn btn-sm btn-outline-secondary no-print" onclick="window.print()">
+            <i class="bi bi-printer me-1"></i> Print
+          </button>
+        </div>
+        <div style="height: 240px;">
+          <canvas id="gpaTrendChart"></canvas>
+        </div>
+      </div>
+      {{ gpa_chart_data|json_script:"gpaChartData" }}
+    {% endif %}
+
+    {% for block in semester_blocks %}
+      <div class="amu-card overflow-hidden mb-4">
+        <div class="p-3 px-4 border-bottom bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div>
+            <span class="fw-bold">{{ block.semester.academic_year.label }} &mdash; {{ block.semester.name }}</span>
+          </div>
+          {% if block.summary %}
+            <div class="small">
+              <span class="me-3">Credits: <strong>{{ block.summary.semester_credits_earned }} / {{ block.summary.semester_credits_attempted }}</strong></span>
+              <span class="me-3">Term GPA: <strong>{{ block.summary.semester_gpa }}</strong></span>
+              <span>CGPA: <strong>{{ block.summary.cgpa }}</strong></span>
+            </div>
+          {% endif %}
+        </div>
+        <div class="table-responsive">
+          <table class="table amu-table mb-0">
+            <thead>
+              <tr>
+                <th>Course Code</th>
+                <th>Course Title</th>
+                <th class="text-center">Credits</th>
+                <th class="text-center">Score</th>
+                <th class="text-center">Grade</th>
+                <th class="text-center">Grade Point</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for g in block.grades %}
+                <tr>
+                  <td><code>{{ g.registration.course_offering.course.course_code }}</code></td>
+                  <td class="small">{{ g.registration.course_offering.course.title }}</td>
+                  <td class="text-center small">{{ g.registration.course_offering.course.credit_hours }}</td>
+                  <td class="text-center small">{{ g.total_score|default:"-" }}</td>
+                  <td class="text-center"><span class="badge text-bg-dark">{{ g.letter_grade|default:g.special_mark }}</span></td>
+                  <td class="text-center small fw-semibold">{{ g.grade_point|default:"-" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% empty %}
+      <div class="amu-card p-5 text-center text-muted small">
+        No published examination results are available yet. Grades appear here only after official publication.
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/gpa-chart.js' %}"></script>
+{% endblock %}

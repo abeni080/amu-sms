@@ -1,0 +1,79 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Sign In | {{ SYSTEM_TITLE }}{% endblock %}</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32x32.png' %}">
+  <link rel="icon" type="image/x-icon" href="{% static 'img/favicon.ico' %}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'img/apple-touch-icon.png' %}">
+  <script src="{% static 'js/theme-init.js' %}?v=2.1"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{% static 'css/amu-theme.css' %}?v=2.1" rel="stylesheet">
+</head>
+<body>
+  <div class="amu-auth-wrapper">
+    <button
+      type="button"
+      class="btn btn-sm rounded-pill amu-auth-theme-btn d-inline-flex align-items-center gap-1"
+      data-theme-toggle
+      aria-label="Toggle dark mode"
+    >
+      <i class="bi bi-moon-stars-fill" aria-hidden="true"></i>
+      <span class="small" data-theme-label>Dark</span>
+    </button>
+    <!-- Sliding AMU Campus Background -->
+    <div class="amu-auth-slideshow" aria-hidden="true">
+      <img src="{% static 'img/amu-campus-1.jpg' %}" alt="" class="amu-auth-slide">
+      <img src="{% static 'img/amu-campus-2.jpg' %}" alt="" class="amu-auth-slide">
+    </div>
+    <div class="amu-auth-overlay" aria-hidden="true"></div>
+    <div class="amu-auth-dots" aria-hidden="true">
+      <span class="amu-auth-dot"></span>
+      <span class="amu-auth-dot"></span>
+    </div>
+
+    <div class="amu-auth-card row g-0">
+      <div class="col-lg-5 d-none d-lg-flex flex-column justify-content-between amu-auth-aside text-center">
+        <div>
+          <div class="mb-3">
+            <img
+              src="{% static 'img/amu-logo.jpg' %}"
+              alt="{{ INSTITUTION_NAME }} Logo"
+              class="amu-auth-logo"
+            >
+          </div>
+          <div class="fw-bold fs-5 mb-1">{{ INSTITUTION_NAME }}</div>
+          <div class="small text-warning fw-semibold text-uppercase mb-4" style="letter-spacing: 0.08em;">
+            Academic Portal
+          </div>
+          <h4 class="h5 fw-bold mb-3">Centralized Student Management Platform</h4>
+          <p class="text-white-50 small mb-0">
+            Secure role-based access for administrators, registrars, department heads, instructors, and students.
+          </p>
+        </div>
+        <div class="small text-white-50 pt-4 border-top border-white border-opacity-10">
+          &copy; {{ CURRENT_YEAR }} {{ INSTITUTION_NAME }}
+        </div>
+      </div>
+
+      <div class="col-lg-7 p-4 p-md-5">
+        <div class="d-lg-none text-center mb-3">
+          <img
+            src="{% static 'img/amu-logo.jpg' %}"
+            alt="{{ INSTITUTION_NAME }} Logo"
+            class="amu-auth-logo-sm mb-2"
+          >
+          <div class="fw-bold text-primary small">{{ INSTITUTION_NAME }}</div>
+        </div>
+        {% include "components/messages.html" %}
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{% static 'js/app.js' %}?v=2.1"></script>
+</body>
+</html>

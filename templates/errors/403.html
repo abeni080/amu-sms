@@ -1,0 +1,9 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+  <div class="amu-card p-5 text-center mx-auto" style="max-width: 520px;">
+    <div class="display-4 fw-bold text-danger mb-2">403</div>
+    <h2 class="h5 fw-bold mb-2">Access Denied</h2>
+    <p class="text-muted mb-4">You do not have permission to view this resource.</p>
+    <a href="{% url 'core:dashboard' %}" class="btn btn-amu">Return to Dashboard</a>
+  </div>
+{% endblock %}

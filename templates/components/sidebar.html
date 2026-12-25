@@ -1,0 +1,120 @@
+<aside class="amu-sidebar no-print" aria-label="Main navigation">
+  <a href="{% url 'core:dashboard' %}" class="amu-brand">
+    <span class="amu-brand-mark">AMU</span>
+    <span class="amu-brand-text">
+      <span class="amu-brand-title">AMU SMS</span>
+      <span class="amu-brand-subtitle">Student Management</span>
+    </span>
+  </a>
+
+  <nav class="amu-nav">
+    <div class="amu-nav-section">Overview</div>
+    <a href="{% url 'core:dashboard' %}" class="amu-nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+      <i class="bi bi-grid-1x2-fill"></i>
+      <span>Dashboard</span>
+    </a>
+
+    <div class="amu-nav-section">Academic Modules</div>
+    {% if "students.view" in USER_PERMS or "students.manage" in USER_PERMS %}
+      <a href="{% url 'students:list' %}" class="amu-nav-link {% if request.resolver_match.app_name == 'students' %}active{% endif %}">
+        <i class="bi bi-people"></i><span>Students</span>
+      </a>
+    {% endif %}
+    {% if "academics.view" in USER_PERMS or "academics.manage" in USER_PERMS %}
+      <a href="{% url 'academics:overview' %}" class="amu-nav-link {% if request.resolver_match.app_name == 'academics' %}active{% endif %}">
+        <i class="bi bi-building"></i><span>Academic Structure</span>
+      </a>
+    {% endif %}
+    {% if "registration.self" in USER_PERMS or "registration.approve" in USER_PERMS %}
+      <a href="{% url 'registration:home' %}" class="amu-nav-link {% if request.resolver_match.app_name == 'registration' %}active{% endif %}">
+        <i class="bi bi-journal-check"></i><span>Course Registration</span>
+      </a>
+    {% endif %}
+    {% if "instructors.view" in USER_PERMS or "instructors.manage" in USER_PERMS %}
+      <a href="{% url 'instructors:list' %}" class="amu-nav-link {% if request.resolver_match.app_name == 'instructors' and request.resolver_match.url_name != 'my_courses' %}active{% endif %}">
+        <i class="bi bi-person-badge"></i><span>Instructors</span>
+      </a>
+    {% endif %}
+    {% if "grading.enter" in USER_PERMS %}
+      <a href="{% url 'instructors:my_courses' %}" class="amu-nav-link {% if request.resolver_match.app_name == 'instructors' and request.resolver_match.url_name == 'my_courses' %}active{% endif %}">
+        <i class="bi bi-easel"></i><span>My Teaching</span>
+      </a>
+    {% endif %}
+    {% if "grading.enter" in USER_PERMS or "grading.approve" in USER_PERMS or "grading.publish" in USER_PERMS %}
+      <a href="{% url 'grading:home' %}" class="amu-nav-link {% if request.resolver_match.app_name == 'grading' and request.resolver_match.url_name != 'my_results' %}active{% endif %}">
+        <i class="bi bi-award"></i><span>Grades &amp; Exams</span>
+      </a>
+    {% endif %}
+    {% if "grading.view_own" in USER_PERMS %}
+      <a href="{% url 'grading:my_results' %}" class="amu-nav-link {% if request.resolver_match.app_name == 'grading' and request.resolver_match.url_name == 'my_results' %}active{% endif %}">
+        <i class="bi bi-mortarboard"></i><span>My Results</span>
+      </a>
+    {% endif %}
+    {% if "attendance.record" in USER_PERMS or "attendance.view" in USER_PERMS or "attendance.view_own" in USER_PERMS %}
+      <a href="{% url 'attendance:home' %}" class="amu-nav-link {% if request.resolver_match.app_name == 'attendance' %}active{% endif %}">
+        <i class="bi bi-calendar2-check"></i><span>Attendance</span>
+      </a>
+    {% endif %}
+    {% if "reports.generate" in USER_PERMS or "reports.own_transcript" in USER_PERMS %}
+      <a href="{% url 'reports:home' %}" class="amu-nav-link {% if request.resolver_match.app_name == 'reports' %}active{% endif %}">
+        <i class="bi bi-file-earmark-bar-graph"></i><span>Reports &amp; Transcripts</span>
+      </a>
+    {% endif %}
+    <a href="{% url 'announcements:list' %}" class="amu-nav-link {% if request.resolver_match.app_name == 'announcements' and request.resolver_match.url_name != 'notifications' %}active{% endif %}">
+      <i class="bi bi-megaphone"></i><span>Announcements</span>
+    </a>
+    <a href="{% url 'announcements:notifications' %}" class="amu-nav-link {% if request.resolver_match.app_name == 'announcements' and request.resolver_match.url_name == 'notifications' %}active{% endif %}">
+      <i class="bi bi-bell"></i><span>Notifications</span>
+      {% if UNREAD_NOTIFICATIONS_COUNT %}
+        <span class="amu-nav-badge bg-warning text-dark">{{ UNREAD_NOTIFICATIONS_COUNT }}</span>
+      {% endif %}
+    </a>
+
+    {% if "users.manage" in USER_PERMS or "roles.manage" in USER_PERMS or "audit.view" in USER_PERMS or "settings.manage" in USER_PERMS %}
+      <div class="amu-nav-section">Administration</div>
+      {% if "users.manage" in USER_PERMS %}
+        <a href="{% url 'accounts:user_list' %}" class="amu-nav-link {% if 'user_' in request.resolver_match.url_name %}active{% endif %}">
+          <i class="bi bi-person-gear"></i><span>Users &amp; Access</span>
+        </a>
+      {% endif %}
+      {% if "roles.manage" in USER_PERMS %}
+        <a href="{% url 'accounts:role_list' %}" class="amu-nav-link {% if 'role_' in request.resolver_match.url_name %}active{% endif %}">
+          <i class="bi bi-shield-lock"></i><span>Roles &amp; Permissions</span>
+        </a>
+      {% endif %}
+      {% if "settings.manage" in USER_PERMS %}
+        <a href="{% url 'administration:settings' %}" class="amu-nav-link {% if request.resolver_match.app_name == 'administration' and request.resolver_match.url_name == 'settings' %}active{% endif %}">
+          <i class="bi bi-gear"></i><span>System Settings</span>
+        </a>
+      {% endif %}
+      {% if "backups.manage" in USER_PERMS %}
+        <a href="{% url 'administration:backups' %}" class="amu-nav-link {% if request.resolver_match.app_name == 'administration' and request.resolver_match.url_name == 'backups' %}active{% endif %}">
+          <i class="bi bi-database-down"></i><span>Backups</span>
+        </a>
+      {% endif %}
+      {% if "audit.view" in USER_PERMS %}
+        <a href="{% url 'accounts:audit_logs' %}" class="amu-nav-link {% if request.resolver_match.url_name == 'audit_logs' %}active{% endif %}">
+          <i class="bi bi-journal-text"></i><span>Audit Logs</span>
+        </a>
+      {% endif %}
+      <a href="/django-admin/" class="amu-nav-link">
+        <i class="bi bi-sliders"></i><span>Django Admin</span>
+      </a>
+    {% endif %}
+
+    <div class="amu-nav-section">Account</div>
+    <a href="{% url 'accounts:profile' %}" class="amu-nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+      <i class="bi bi-person-circle"></i><span>My Profile</span>
+    </a>
+    <a href="{% url 'accounts:change_password' %}" class="amu-nav-link {% if request.resolver_match.url_name == 'change_password' %}active{% endif %}">
+      <i class="bi bi-key"></i><span>Security &amp; Password</span>
+    </a>
+  </nav>
+
+  <div class="amu-sidebar-footer">
+    <div class="d-flex align-items-center justify-content-between">
+      <span>Build Stage</span>
+      <span class="badge bg-success">v1.0</span>
+    </div>
+  </div>
+</aside>

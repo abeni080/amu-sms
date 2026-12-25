@@ -1,0 +1,68 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+  <div class="amu-card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-center">
+      <div class="col-md-6">
+        <input type="search" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Search actor, entity, or description...">
+      </div>
+      <div class="col-md-4">
+        <select name="action" class="form-select form-select-sm">
+          <option value="">All Actions</option>
+          {% for act in actions %}
+            <option value="{{ act }}" {% if selected_action == act %}selected{% endif %}>{{ act }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 d-flex gap-2 justify-content-md-end">
+        <button type="submit" class="btn btn-sm btn-amu w-100">Filter</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="amu-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-hover amu-table mb-0">
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Actor</th>
+            <th>Action</th>
+            <th>Entity</th>
+            <th>Description</th>
+            <th>IP</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in page_obj %}
+            <tr>
+              <td class="small text-muted text-nowrap">{{ log.created_at|date:"Y-m-d H:i:s" }}</td>
+              <td class="small fw-semibold">{{ log.user.username|default:"anonymous" }}</td>
+              <td><span class="badge text-bg-light border">{{ log.action }}</span></td>
+              <td class="small text-muted">
+                {% if log.entity_type %}{{ log.entity_type }}#{{ log.entity_id }}{% else %}-{% endif %}
+              </td>
+              <td class="small">{{ log.description }}</td>
+              <td class="small text-muted">{{ log.ip_address|default:"-" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="text-center text-muted py-4">No audit log entries found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if page_obj.has_other_pages %}
+      <div class="p-3 border-top d-flex justify-content-between align-items-center small">
+        <span class="text-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        <div class="btn-group btn-group-sm">
+          {% if page_obj.has_previous %}
+            <a class="btn btn-outline-secondary" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&action={{ selected_action }}">Previous</a>
+          {% endif %}
+          {% if page_obj.has_next %}
+            <a class="btn btn-outline-secondary" href="?page={{ page_obj.next_page_number }}&q={{ query }}&action={{ selected_action }}">Next</a>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

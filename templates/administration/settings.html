@@ -1,0 +1,37 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+  <div class="amu-card overflow-hidden">
+    <div class="p-3 px-4 border-bottom fw-bold small">Configurable System &amp; Academic Rules</div>
+    <div class="table-responsive">
+      <table class="table amu-table mb-0">
+        <thead><tr><th>Setting Key</th><th>Category</th><th>Value</th><th>Type</th><th>Origin</th><th class="text-end">Action</th></tr></thead>
+        <tbody>
+          {% for s in settings_list %}
+            <tr>
+              <td>
+                <code class="fw-semibold">{{ s.setting_key }}</code>
+                <div class="text-muted small">{{ s.description }}</div>
+              </td>
+              <td class="small">{{ s.category }}</td>
+              <td>
+                <form id="setting-form-{{ s.pk }}" method="post" action="{% url 'administration:setting_update' s.pk %}">
+                  {% csrf_token %}
+                  <input name="setting_value" value="{{ s.setting_value }}" class="form-control form-control-sm" style="min-width: 180px;">
+                </form>
+              </td>
+              <td class="small text-muted">{{ s.value_type }}</td>
+              <td>
+                {% if s.is_demo_default %}<span class="badge text-bg-light border">Default</span>{% else %}<span class="badge text-bg-success">Configured</span>{% endif %}
+              </td>
+              <td class="text-end">
+                <button type="submit" form="setting-form-{{ s.pk }}" class="btn btn-sm btn-amu">Save</button>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="text-center text-muted py-4 small">No settings found. Run <code>seed_rbac</code>.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

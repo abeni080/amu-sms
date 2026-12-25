@@ -1,0 +1,30 @@
+# Core Framework
+Django>=5.2,<5.3
+python-dotenv>=1.0
+django-environ>=0.11
+
+# Database Driver (PostgreSQL binary wheel — fast install on Render/Linux)
+psycopg[binary]>=3.2
+
+# Static Files Serving in Production (Render / Gunicorn)
+whitenoise>=6.8
+
+# Security & Authentication
+argon2-cffi>=23.1
+django-ratelimit>=4.1
+
+# Forms, Filtering & Media
+django-crispy-forms>=2.3
+django-filter>=24.3
+pillow>=11.0
+
+# Reporting & Exports (PDF & Excel)
+reportlab>=4.2
+openpyxl>=3.1
+XlsxWriter>=3.1
+
+# Production WSGI Server
+gunicorn>=23.0
+
+# Testing
+pytest>=8.0

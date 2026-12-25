@@ -1,0 +1,25 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+  <div class="amu-card overflow-hidden">
+    <div class="p-3 px-4 border-bottom fw-bold small">Immutable Grade &amp; Mark Modification History</div>
+    <div class="table-responsive">
+      <table class="table amu-table mb-0">
+        <thead><tr><th>Time</th><th>Student / Course</th><th>Type</th><th>Previous &rarr; New</th><th>Reason</th><th>By</th></tr></thead>
+        <tbody>
+          {% for h in history %}
+            <tr>
+              <td class="small text-muted text-nowrap">{{ h.created_at|date:"M d, H:i" }}</td>
+              <td class="small"><code>{{ h.registration.student.student_id_number }}</code> &middot; {{ h.registration.course_offering.course.course_code }}</td>
+              <td class="small"><span class="badge text-bg-light border">{{ h.entity_type }}</span></td>
+              <td class="small"><code>{{ h.previous_value|default:"-" }}</code> &rarr; <code>{{ h.new_value }}</code></td>
+              <td class="small">{{ h.reason }}</td>
+              <td class="small text-muted">{{ h.modified_by.username|default:"system" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="text-center text-muted py-4 small">No modifications recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

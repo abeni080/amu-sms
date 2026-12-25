@@ -1,0 +1,58 @@
+{% extends "layouts/print.html" %}
+{% block content %}
+  <div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+      <span class="badge {% if is_unofficial %}text-bg-danger{% else %}text-bg-success{% endif %} mb-2">
+        {% if is_unofficial %}UNOFFICIAL STUDENT COPY{% else %}OFFICIAL ACADEMIC TRANSCRIPT{% endif %}
+      </span>
+      <h2 class="h5 fw-bold mb-0">{{ student.user.full_display_name }}</h2>
+      <div class="small text-muted">Student ID: <code>{{ student.student_id_number }}</code></div>
+    </div>
+    <div class="no-print">
+      <a href="{% url 'reports:transcript' student.pk %}?format=pdf" class="btn btn-sm btn-outline-danger">Download PDF</a>
+    </div>
+  </div>
+
+  <div class="border rounded p-3 bg-light small mb-4 row g-2">
+    <div class="col-md-6"><strong>College:</strong> {{ student.department.college.name }}</div>
+    <div class="col-md-6"><strong>Department:</strong> {{ student.department.name }}</div>
+    <div class="col-md-6"><strong>Program:</strong> {{ student.program.name }} ({{ student.program.degree_level }})</div>
+    <div class="col-md-6"><strong>Cumulative CGPA:</strong> <strong>{{ latest_summary.cgpa|default:"0.00" }}</strong></div>
+  </div>
+
+  {% for blk in blocks %}
+    <div class="mb-4">
+      <div class="fw-bold small mb-2">{{ blk.semester.academic_year.label }} &mdash; {{ blk.semester.name }}</div>
+      <table class="table table-bordered table-sm mb-1">
+        <thead class="table-light">
+          <tr class="small"><th>Code</th><th>Title</th><th class="text-center">Credits</th><th class="text-center">Score</th><th class="text-center">Grade</th><th class="text-center">GP</th></tr>
+        </thead>
+        <tbody>
+          {% for g in blk.grades %}
+            <tr class="small">
+              <td><code>{{ g.registration.course_offering.course.course_code }}</code></td>
+              <td>{{ g.registration.course_offering.course.title }}</td>
+              <td class="text-center">{{ g.registration.course_offering.course.credit_hours }}</td>
+              <td class="text-center">{{ g.total_score|default:"-" }}</td>
+              <td class="text-center fw-bold">{{ g.letter_grade|default:g.special_mark }}</td>
+              <td class="text-center">{{ g.grade_point|default:"-" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if blk.summary %}
+        <div class="small text-muted">
+          Term GPA: <strong>{{ blk.summary.semester_gpa }}</strong> &middot;
+          Credits Earned: <strong>{{ blk.summary.semester_credits_earned }}</strong> / {{ blk.summary.semester_credits_attempted }} &middot;
+          Cumulative CGPA: <strong>{{ blk.summary.cgpa }}</strong>
+        </div>
+      {% endif %}
+    </div>
+  {% empty %}
+    <div class="alert alert-light border small text-center">No published results on record.</div>
+  {% endfor %}
+
+  <div class="border-top pt-3 mt-4 small text-muted">
+    Generated {{ generated_at|date:"Y-m-d H:i" }}. {% if is_unofficial %}Unofficial student copy unless verified by the Office of the Registrar.{% else %}Official academic transcript issued by the Office of the Registrar.{% endif %}
+  </div>
+{% endblock %}

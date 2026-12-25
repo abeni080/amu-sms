@@ -1,0 +1,102 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+  <div class="amu-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+      <div>
+        <code class="fs-6 fw-bold">{{ course.course_code }}</code>
+        <h2 class="h4 fw-bold mb-1 mt-1">{{ course.title }}</h2>
+        <div class="text-muted small">
+          {{ course.department.name }} &middot; {{ course.credit_hours }} Credit Hours
+          (Lec: {{ course.lecture_hours }} / Lab: {{ course.lab_hours }} / Tut: {{ course.tutorial_hours }})
+          &middot; {{ course.get_course_type_display }}
+        </div>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{% url 'academics:course_list' %}" class="btn btn-sm btn-outline-secondary">Catalog</a>
+        {% if can_manage %}<a href="{% url 'academics:course_edit' course.pk %}" class="btn btn-sm btn-amu">Edit Course</a>{% endif %}
+      </div>
+    </div>
+    {% if course.description %}<p class="small text-muted mt-3 mb-0">{{ course.description }}</p>{% endif %}
+  </div>
+
+  <div class="row g-4">
+    <!-- Prerequisites -->
+    <div class="col-lg-6">
+      <div class="amu-card p-4 h-100">
+        <h3 class="h6 fw-bold mb-3">Prerequisites &amp; Corequisites</h3>
+        <ul class="list-group list-group-flush mb-3">
+          {% for link in prereqs %}
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <div class="small">
+                <a href="{% url 'academics:course_detail' link.prerequisite_course.pk %}" class="fw-semibold text-decoration-none">
+                  {{ link.prerequisite_course.course_code }} &mdash; {{ link.prerequisite_course.title }}
+                </a>
+                <div class="text-muted">{{ link.get_relation_type_display }}</div>
+              </div>
+              {% if can_manage %}
+                <form method="post" action="{% url 'academics:prerequisite_remove' link.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-outline-danger">&times;</button>
+                </form>
+              {% endif %}
+            </li>
+          {% empty %}
+            <li class="list-group-item px-0 text-muted small">No prerequisites defined.</li>
+          {% endfor %}
+        </ul>
+
+        {% if can_manage %}
+          <form method="post" action="{% url 'academics:prerequisite_add' course.pk %}" class="border-top pt-3">
+            {% csrf_token %}
+            <div class="row g-2">
+              <div class="col-12">{{ prereq_form.prerequisite_course }}</div>
+              <div class="col-7">{{ prereq_form.relation_type }}</div>
+              <div class="col-5">{{ prereq_form.min_grade_point }}</div>
+            </div>
+            <button type="submit" class="btn btn-sm btn-outline-primary mt-2">Add Prerequisite</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Curriculum & Offerings -->
+    <div class="col-lg-6">
+      <div class="amu-card p-4 mb-4">
+        <h3 class="h6 fw-bold mb-2">Program Curriculum Mapping</h3>
+        <ul class="list-group list-group-flush small mb-3">
+          {% for pc in program_links %}
+            <li class="list-group-item px-0 d-flex justify-content-between">
+              <span>{{ pc.program.name }} ({{ pc.program.degree_level }})</span>
+              <span class="badge text-bg-light border">Y{{ pc.year_level }} S{{ pc.semester_number }}{% if pc.is_elective %} &middot; Elective{% endif %}</span>
+            </li>
+          {% empty %}
+            <li class="list-group-item px-0 text-muted">Not mapped to any program yet.</li>
+          {% endfor %}
+        </ul>
+        {% if can_manage %}
+          <form method="post" action="{% url 'academics:program_course_add' course.pk %}" class="border-top pt-3 row g-2">
+            {% csrf_token %}
+            <div class="col-12">{{ program_form.program }}</div>
+            <div class="col-4">{{ program_form.year_level }}</div>
+            <div class="col-4">{{ program_form.semester_number }}</div>
+            <div class="col-4 d-flex align-items-center"><button type="submit" class="btn btn-sm btn-outline-primary w-100">Map</button></div>
+          </form>
+        {% endif %}
+      </div>
+
+      <div class="amu-card p-4">
+        <h3 class="h6 fw-bold mb-2">Scheduled Offerings</h3>
+        <ul class="list-group list-group-flush small">
+          {% for off in offerings %}
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <span><strong>{{ off.semester.name }}</strong> &mdash; Sec {{ off.section_code }} ({{ off.room|default:"TBA" }})</span>
+              <span class="badge text-bg-{% if off.status == 'open' %}success{% else %}secondary{% endif %}">{{ off.get_status_display }}</span>
+            </li>
+          {% empty %}
+            <li class="list-group-item px-0 text-muted">No offerings scheduled yet.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+{% endblock %}

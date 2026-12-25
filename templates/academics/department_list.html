@@ -1,0 +1,40 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+  <div class="amu-card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-center">
+      <div class="col-md-5">
+        <select name="college" class="form-select form-select-sm" onchange="this.form.submit()">
+          <option value="">All Colleges / Institutes</option>
+          {% for c in colleges %}
+            <option value="{{ c.pk }}" {% if selected_college == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-7 d-flex justify-content-md-end gap-2">
+        <a href="{% url 'academics:overview' %}" class="btn btn-sm btn-outline-secondary">Overview</a>
+        {% if can_manage %}<a href="{% url 'academics:department_add' %}" class="btn btn-sm btn-amu"><i class="bi bi-plus-lg me-1"></i> Add Department</a>{% endif %}
+      </div>
+    </form>
+  </div>
+  <div class="amu-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-hover amu-table mb-0">
+        <thead><tr><th>Code</th><th>Department</th><th>College</th><th>Programs</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+        <tbody>
+          {% for d in departments %}
+            <tr>
+              <td><code>{{ d.code }}</code></td>
+              <td class="fw-semibold">{{ d.name }}</td>
+              <td class="small text-muted">{{ d.college.name }}</td>
+              <td>{{ d.program_count }}</td>
+              <td><span class="badge text-bg-{% if d.is_active %}success{% else %}secondary{% endif %}">{% if d.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+              <td class="text-end">{% if can_manage %}<a href="{% url 'academics:department_edit' d.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>{% endif %}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="text-center text-muted py-4">No departments found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

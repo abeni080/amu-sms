@@ -1,0 +1,44 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="amu-card p-4">
+        <h2 class="h6 fw-bold mb-2">Active Database</h2>
+        <div class="small mb-3">
+          <div><strong>Engine:</strong> {{ db_vendor }}</div>
+          <div><strong>Database:</strong> <code>{{ db_name }}</code></div>
+        </div>
+        <form method="post" action="{% url 'administration:backup_create' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-amu"><i class="bi bi-cloud-arrow-down me-1"></i> Create Logical JSON Backup</button>
+        </form>
+        <div class="border-top mt-4 pt-3 small text-muted">
+          <strong>PostgreSQL CLI backup (recommended for production):</strong>
+          <pre class="bg-light p-2 rounded mt-2 mb-0"><code>pg_dump -U amu_sms_user -Fc amu_sms > backup.dump
+pg_restore -U amu_sms_user -d amu_sms backup.dump</code></pre>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="amu-card overflow-hidden">
+        <div class="p-3 px-4 border-bottom fw-bold small">Saved Logical Backups (database/backups/)</div>
+        <div class="table-responsive">
+          <table class="table amu-table mb-0">
+            <thead><tr><th>Filename</th><th>Size</th><th>Created</th></tr></thead>
+            <tbody>
+              {% for b in backups %}
+                <tr>
+                  <td><code>{{ b.name }}</code></td>
+                  <td class="small">{{ b.size_kb }} KB</td>
+                  <td class="small text-muted">{{ b.mtime|date:"Y-m-d H:i" }}</td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="3" class="text-center text-muted py-4 small">No backups created yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
